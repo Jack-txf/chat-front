@@ -1,5 +1,14 @@
 import { createApp } from 'vue'
-import './style.css'
-import App from './App.vue'
+import './style.css';
+import App from './App.vue';
 
-createApp(App).mount('#app')
+// 引入组件及其样式
+import Antd from 'ant-design-vue';
+import 'ant-design-vue/dist/reset.css';
+
+// 引入路由
+import {router} from "./router";
+
+createApp(App)
+    .use(router).use(Antd)
+    .mount('#app')
