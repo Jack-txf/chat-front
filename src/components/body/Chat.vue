@@ -11,7 +11,8 @@
 <style scoped>
 .chat-box{
   width: 1020px;
-  height: 725px;
+  height: 700px;
   background-color: burlywood;
+  border-bottom-right-radius: 15px;
 }
 </style>

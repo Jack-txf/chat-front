@@ -12,6 +12,7 @@
 .side-box{
   width: 260px;
   background-color: whitesmoke;
-  height: 725px;
+  height: 700px;
+  border-bottom-left-radius: 15px;
 }
 </style>

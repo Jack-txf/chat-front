@@ -10,6 +10,8 @@
 
 </template>
 <script setup lang="ts">
+
+
 import Header from "../components/header/Header.vue";
 import Sider from "../components/body/Sider.vue";
 import Chat from "../components/body/Chat.vue";
@@ -17,8 +19,9 @@ import Chat from "../components/body/Chat.vue";
 
 <style scoped>
 .main-all-box {
+  border-radius: 15px;
   width: 1280px;
-  height: 780px;
+  height: 775px;
   background-color: skyblue;
   margin: auto 0;
 }
