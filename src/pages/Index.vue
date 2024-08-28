@@ -22,7 +22,7 @@ import Chat from "../components/body/Chat.vue";
   border-radius: 15px;
   width: 1280px;
   height: 775px;
-  background-color: skyblue;
+  /*background-color: skyblue;*/
   margin: auto 0;
 }
 .main-body{
