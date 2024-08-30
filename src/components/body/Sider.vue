@@ -10,9 +10,9 @@
 
 <style scoped>
 .side-box{
-  width: 260px;
+  width: 200px;
   background-color: whitesmoke;
-  height: 700px;
+  height: 600px;
   border-bottom-left-radius: 15px;
 }
 </style>

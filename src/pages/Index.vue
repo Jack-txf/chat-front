@@ -20,8 +20,8 @@ import Chat from "../components/body/Chat.vue";
 <style scoped>
 .main-all-box {
   border-radius: 15px;
-  width: 1280px;
-  height: 775px;
+  width: 1180px;
+  height: 675px;
   /*background-color: skyblue;*/
   margin: auto 0;
 }

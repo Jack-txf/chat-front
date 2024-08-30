@@ -1,7 +1,13 @@
 <template>
   <div class="header-box">
+    <a-modal v-model:open="userInfoView" title="Basic Modal" @ok="handleOk">
+      <p>Some contents...</p>
+      <p>Some contents...</p>
+      <p>Some contents...</p>
+    </a-modal>
+
     <div class="left-box">
-        <a-avatar style="background-color: #87d068" class="user-img" :size="{ xs: 15, sm: 25, md: 32, lg: 58, xl: 65, xxl: 65 }">
+        <a-avatar @click="userInfo()" style="background-color: #87d068" class="user-img" :size="{ xs: 10, sm: 15, md: 25, lg: 50, xl: 30, xxl: 40 }">
           <template #icon>
             <UserOutlined />
           </template>
@@ -22,26 +28,51 @@
 
 <script setup lang="ts">
 import { UserOutlined } from '@ant-design/icons-vue';
+import { ref } from 'vue';
+//========================================数据区
+const userInfoView = ref<boolean>(false);
+
+//=================================================
+const userInfo = () => {
+  userInfoView.value = true;
+
+}
+const handleOk = (e: MouseEvent) => {
+  userInfoView.value = false;
+};
 </script>
 
 
 <style scoped>
 .right-box{
+  text-align: center;
   display: inline-block;
-  border-left: 1px solid white;
+  /*border-left: 1px solid white;*/
+  color: navajowhite;
+  font-family: 华文琥珀;
+  font-size: large;
+  height: 50px;
+  line-height: 50px;
+  position: relative;
+  top: 10px;
+  left: 23%;
 }
 .age{
   font-weight: lighter;
   color: whitesmoke;
+  font-size: 12px;
 }
 .username{
   color: white;
   font-family: 隶书;
-  font-size: 22px;
+  font-size: 18px;
   margin-bottom: 10px;
   margin-top: 5px;
 }
 .msg-flex{
+  margin-top: 5px;
+  position: relative;
+  left: -10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -54,9 +85,10 @@ import { UserOutlined } from '@ant-design/icons-vue';
   width: 180px;
 }
 .user-img{
+  cursor: pointer;
   height: 100%;
   display: inline-block;
-  margin-top: 5px;
+  margin-top: 15px;
   margin-left: 10px;
 }
 .left-box{
