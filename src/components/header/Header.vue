@@ -97,6 +97,8 @@ const handleOk = (e: MouseEvent) => {
   height: 100%;
   width: 261px;
   background-color: #5e575e;
+
+  /*border-right: 1px navajowhite solid;*/
 }
 .header-box{
   border-top-left-radius: 15px;
