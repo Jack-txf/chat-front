@@ -29,8 +29,11 @@
 <script setup lang="ts">
 import { UserOutlined } from '@ant-design/icons-vue';
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
 //========================================数据区
 const userInfoView = ref<boolean>(false);
+const router = useRouter();
 
 //=================================================
 const userInfo = () => {
@@ -38,7 +41,11 @@ const userInfo = () => {
 
 }
 const handleOk = (e: MouseEvent) => {
+  console.log(e);
   userInfoView.value = false;
+  router.push({
+    name:"aiChat"
+  })
 };
 </script>
 
