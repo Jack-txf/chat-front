@@ -1,32 +1,46 @@
 <template>
   <div class="wechat-container">
     <a-layout class="wechat-layout">
+      <!-- 侧边！ -->
       <a-layout-sider width="280" class="friend-list">
+        <!--个人信息及搜索框-->
         <div class="user-info">
-          <a-avatar :size="40" src="/placeholder-avatar.jpg" />
-          <span class="username">我的昵称</span>
+          <a-avatar style="background-color: #87d068">
+            <template #icon>
+              <UserOutlined />
+            </template>
+          </a-avatar>
+          <span class="username">世界上最闪亮的帅哥</span>
         </div>
-        <a-input-search placeholder="搜索" style="margin-bottom: 16px;" />
+        <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
+
+        <!--好友栏位-->
         <a-menu
+            v-model:defaultSelectedKeys="defaultFriend"
             v-model:selectedKeys="selectedFriend"
             mode="inline"
             @select="selectFriend"
         >
           <a-menu-item v-for="friend in friends" :key="friend.id">
             <template #icon>
-              <a-avatar :size="32" :src="friend.avatar">{{ friend.name.charAt(0) }}</a-avatar>
+              <a-avatar :size="32" :src="friend.avatar" style="background-color:orange; color: white">{{ friend.name.charAt(0) }}</a-avatar>
             </template>
             <span class="friend-info">
-              <span class="friend-name">{{ friend.name }}</span>
-              <span class="last-message">{{ friend.lastMessage }}</span>
+              <span class="friend-name" :title="friend.name">{{ friend.name }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="last-message" :title="friend.lastMessage">{{ friend.lastMessage }}</span>
             </span>
           </a-menu-item>
         </a-menu>
       </a-layout-sider>
+
+    <!--右边主体、-->
       <a-layout>
+        <!--当前聊天框的 名称-->
         <a-layout-header class="chat-header">
           <span v-if="currentFriend">{{ currentFriend.name }}</span>
         </a-layout-header>
+
+        <!--聊天主体------------------- -->
         <a-layout-content class="chat-content">
           <div class="message-list" ref="messageList">
             <div
@@ -34,7 +48,7 @@
                 :key="message.id"
                 :class="['message', message.isSelf ? 'message-self' : 'message-friend']"
             >
-              <a-avatar :size="32" :src="message.isSelf ? '/placeholder-avatar.jpg' : currentFriend?.avatar">
+              <a-avatar :size="32" :src="currentFriend?.avatar">
                 {{ message.isSelf ? '我' : currentFriend?.name.charAt(0) }}
               </a-avatar>
               <a-card class="message-bubble">
@@ -43,7 +57,25 @@
             </div>
           </div>
         </a-layout-content>
+
+        <!--发送消息框-->
         <a-layout-footer class="chat-footer">
+          <div>
+            <a-popover title="表情包" trigger="click">
+              <template #content>
+                <!-- 使用表情选择组件 -->
+                <EmojiPicker
+                    :native="true"
+                    :display-recent="true"
+                    :hide-search="true"
+                    :offset="50"
+                    @select="onSelectEmoji"
+                >
+                </EmojiPicker>
+              </template>
+              <a-button size="small" style="margin-bottom: 5px" type="primary" shape="circle" :icon="h(SmileOutlined)" />
+            </a-popover>
+          </div>
           <a-input
               v-model:value="inputMessage"
               placeholder="输入消息..."
@@ -57,40 +89,65 @@
             </template>
           </a-input>
         </a-layout-footer>
+
       </a-layout>
     </a-layout>
   </div>
 </template>
 
-<script setup>
-import { ref, computed, watch, nextTick } from 'vue';
-import { SendOutlined } from '@ant-design/icons-vue';
-
+<script setup lang="ts">
+// 导入表情选择组件
+import EmojiPicker from 'vue3-emoji-picker'
+import {ref, computed, h, nextTick} from 'vue';
+import { SendOutlined,UserOutlined,SmileOutlined } from '@ant-design/icons-vue';
 const friends = ref([
-  { id: 1, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
+  { id: 1, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
   { id: 2, name: '李四', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
-  { id: 3, name: '王五', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 3, name: 'asdsa', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 4, name: 'dqwq', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
+  { id: 5, name: '陈狂帅', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
+  { id: 6, name: '赵丽虎', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 7, name: '娇滴滴', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
+  { id: 8, name: '黄轲', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
+  { id: 9, name: '陈慧', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 10, name: '田小锋', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
+  { id: 11, name: '刘成凯', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
+  { id: 12, name: '边佳旭', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 13, name: '额密密麻麻', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 14, name: '哈哈哈', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
+  { id: 15, name: '123123', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
 ]);
-
-const selectedFriend = ref(['1']);
-const currentFriend = computed(() => friends.value.find(f => f.id.toString() === selectedFriend.value[0]));
-
+const selectedFriend = ref<string[]>(['1']);
+const currentFriend = ref(friends.value[0]);
 const messages = ref([
   { id: 1, content: '你好啊!', isSelf: false },
   { id: 2, content: '最近怎么样?', isSelf: true },
 ]);
-
 const inputMessage = ref('');
-const messageList = ref(null);
+const messageList = ref<HTMLElement | null>(null);
 
 const selectFriend = (item) => {
-  // 在实际应用中，这里应该加载选中好友的聊天记录
-  messages.value = [
-    { id: 1, content: `你好，我是${currentFriend.value.name}`, isSelf: false },
-    { id: 2, content: '很高兴认识你!', isSelf: true },
-  ];
-};
+  let clickedId = item.key;
 
+  if ( clickedId != currentFriend.value.id ) {
+    console.log('换人咯')
+    currentFriend.value = friends.value.find( item => item.id == clickedId);
+    // 修改聊天名称
+    selectedFriend.value.pop();
+    selectedFriend.value.push('' + item.key);
+    // 输入框清除
+    inputMessage.value = '';
+    // 在实际应用中，这里应该加载选中好友的聊天记录
+    messages.value = [
+      { id: 1, content: `你好，我是${currentFriend.value.name}`, isSelf: false },
+      { id: 2, content: '很高兴认识你!', isSelf: true },
+    ];
+  }
+};
+// 选择表情
+function onSelectEmoji(emoji) {
+  inputMessage.value += emoji.i;
+}
 const sendMessage = () => {
   if (inputMessage.value.trim() !== '') {
     messages.value.push({
@@ -99,7 +156,7 @@ const sendMessage = () => {
       isSelf: true,
     });
     inputMessage.value = '';
-
+    scrollToBottom();
     // 模拟好友回复
     setTimeout(() => {
       messages.value.push({
@@ -110,14 +167,12 @@ const sendMessage = () => {
     }, 1000);
   }
 };
-
-watch(messages, () => {
-  nextTick(() => {
-    if (messageList.value) {
-      messageList.value.scrollTop = messageList.value.scrollHeight;
-    }
-  });
-}, { deep: true });
+// 自动滚动到底部
+const scrollToBottom = () => {
+  if (messageList.value) {
+    messageList.value.scrollTop = messageList.value.scrollHeight;
+  }
+};
 
 </script>
 
@@ -163,16 +218,24 @@ watch(messages, () => {
 
 .friend-info {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   margin-left: 12px;
 }
 
 .friend-name {
+  white-space:nowrap;/*强制单行显示*/
+  text-overflow:ellipsis;/*超出部分省略号表示*/
+  overflow:hidden;/*超出部分隐藏*/
+  width: 55px;
   font-size: 14px;
   color: #fff;
 }
 
 .last-message {
+  width: 120px;
+  white-space:nowrap;/*强制单行显示*/
+  text-overflow:ellipsis;/*超出部分省略号表示*/
+  overflow:hidden;/*超出部分隐藏*/
   font-size: 12px;
   color: #989898;
 }
@@ -227,7 +290,7 @@ watch(messages, () => {
 }
 
 :deep(.ant-menu-item-selected) {
-  background-color: #3a3f45 !important;
+  background-color: #575252 !important;
 }
 
 :deep(.ant-menu-item) {
@@ -236,7 +299,7 @@ watch(messages, () => {
 }
 
 :deep(.ant-menu-item:hover) {
-  background-color: #3a3f45 !important;
+  background-color: #3c4141 !important;
 }
 
 :deep(.ant-menu-item-icon) {
