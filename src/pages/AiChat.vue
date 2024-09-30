@@ -16,14 +16,13 @@
 
         <!--好友栏位-->
         <a-menu
-            v-model:defaultSelectedKeys="defaultFriend"
             v-model:selectedKeys="selectedFriend"
             mode="inline"
             @select="selectFriend"
         >
           <a-menu-item v-for="friend in friends" :key="friend.id">
             <template #icon>
-              <a-avatar :size="32" :src="friend.avatar" style="background-color:orange; color: white">{{ friend.name.charAt(0) }}</a-avatar>
+              <a-avatar :size="32" :src="friend.avatar" class="active-checked">{{ friend.name.charAt(0) }}</a-avatar>
             </template>
             <span class="friend-info">
               <span class="friend-name" :title="friend.name">{{ friend.name }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -98,7 +97,7 @@
 <script setup lang="ts">
 // 导入表情选择组件
 import EmojiPicker from 'vue3-emoji-picker'
-import {ref, computed, h, nextTick} from 'vue';
+import {ref, computed, h, nextTick, onMounted} from 'vue';
 import { SendOutlined,UserOutlined,SmileOutlined } from '@ant-design/icons-vue';
 const friends = ref([
   { id: 1, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
@@ -125,6 +124,10 @@ const messages = ref([
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLElement | null>(null);
+
+onMounted(()=>{
+
+});
 
 const selectFriend = (item) => {
   let clickedId = item.key;
@@ -177,6 +180,10 @@ const scrollToBottom = () => {
 </script>
 
 <style scoped>
+.active-checked {
+  background-color:orange;
+  color: white;
+}
 .wechat-container {
   display: flex;
   justify-content: center;
