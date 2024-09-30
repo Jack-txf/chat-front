@@ -1,13 +1,17 @@
 <template>
   <div class="wechat-container">
+    <a-modal v-model:open="showMenuSign" width="1000px" title="操作栏" @ok="showMenu">
+      <OperationAll />
+    </a-modal>
+
     <a-layout class="wechat-layout">
       <!-- 侧边！ -->
       <a-layout-sider width="280" class="friend-list">
         <!--个人信息及搜索框-->
         <div class="user-info">
-          <a-avatar style="background-color: #87d068">
+          <a-avatar class="rotate-on-hover" style="background-color: #87d068" @click="showMenu">
             <template #icon>
-              <UserOutlined />
+              <SettingTwoTone />
             </template>
           </a-avatar>
           <span class="username">世界上最闪亮的帅哥</span>
@@ -15,21 +19,11 @@
         <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
 
         <!--好友栏位-->
-        <a-menu
-            v-model:selectedKeys="selectedFriend"
-            mode="inline"
-            @select="selectFriend"
-        >
-          <a-menu-item v-for="friend in friends" :key="friend.id">
-            <template #icon>
-              <a-avatar :size="32" :src="friend.avatar" class="active-checked">{{ friend.name.charAt(0) }}</a-avatar>
-            </template>
-            <span class="friend-info">
-              <span class="friend-name" :title="friend.name">{{ friend.name }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              <span class="last-message" :title="friend.lastMessage">{{ friend.lastMessage }}</span>
-            </span>
-          </a-menu-item>
-        </a-menu>
+        <div style="overflow-y: auto; background-color: whitesmoke">
+          <div v-for="(item, index) in friends" :key="index">
+            <FriendItem :class="activeOrNot(item) ? 'active-item' : null" :friend="item" @click="selectFriend(item)"/>
+          </div>
+        </div>
       </a-layout-sider>
 
     <!--右边主体、-->
@@ -97,10 +91,13 @@
 <script setup lang="ts">
 // 导入表情选择组件
 import EmojiPicker from 'vue3-emoji-picker'
-import {ref, computed, h, nextTick, onMounted} from 'vue';
-import { SendOutlined,UserOutlined,SmileOutlined } from '@ant-design/icons-vue';
+import {ref, computed, h, onMounted} from 'vue';
+import { SendOutlined,UserOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
+import FriendItem from "../components/friend/FriendItem.vue";
+import {FriendPreview} from "../type/FriendLanMu";
+import OperationAll from "../components/operation/OperationAll.vue";
 const friends = ref([
-  { id: 1, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
+  { id: 20, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
   { id: 2, name: '李四', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
   { id: 3, name: 'asdsa', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
   { id: 4, name: 'dqwq', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
@@ -116,28 +113,31 @@ const friends = ref([
   { id: 14, name: '哈哈哈', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
   { id: 15, name: '123123', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
 ]);
-const selectedFriend = ref<string[]>(['1']);
-const currentFriend = ref(friends.value[0]);
+const currentFriend = ref(friends.value[0]); // 当前选中的哪个
 const messages = ref([
   { id: 1, content: '你好啊!', isSelf: false },
   { id: 2, content: '最近怎么样?', isSelf: true },
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLElement | null>(null);
+const showMenuSign = ref<boolean>(false);
 
 onMounted(()=>{
 
 });
+// 点击齿轮弹出操作========
+const showMenu = () =>{
+  showMenuSign.value = !showMenuSign.value;
+};
+//==================
+
+const activeOrNot = ( item:FriendPreview ) => {
+  return item.id == currentFriend.value.id;
+};
 
 const selectFriend = (item) => {
-  let clickedId = item.key;
-
-  if ( clickedId != currentFriend.value.id ) {
-    console.log('换人咯')
-    currentFriend.value = friends.value.find( item => item.id == clickedId);
-    // 修改聊天名称
-    selectedFriend.value.pop();
-    selectedFriend.value.push('' + item.key);
+  if ( item.id != currentFriend.value.id ) {
+    currentFriend.value = item; // 修改当前选中的
     // 输入框清除
     inputMessage.value = '';
     // 在实际应用中，这里应该加载选中好友的聊天记录
@@ -151,6 +151,7 @@ const selectFriend = (item) => {
 function onSelectEmoji(emoji) {
   inputMessage.value += emoji.i;
 }
+
 const sendMessage = () => {
   if (inputMessage.value.trim() !== '') {
     messages.value.push({
@@ -180,10 +181,18 @@ const scrollToBottom = () => {
 </script>
 
 <style scoped>
-.active-checked {
-  background-color:orange;
-  color: white;
+.rotate-on-hover {
+  transition: transform 0.5s ease;
 }
+
+.rotate-on-hover:hover {
+  transform: rotate(180deg) scale(1.2);
+}
+
+.active-item{
+  background-color: wheat;
+}
+
 .wechat-container {
   display: flex;
   justify-content: center;
@@ -212,6 +221,7 @@ const scrollToBottom = () => {
 }
 
 .user-info {
+  cursor: pointer;
   padding: 18px;
   display: flex;
   align-items: center;
