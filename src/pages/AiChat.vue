@@ -9,17 +9,19 @@
       <a-layout-sider width="280" class="friend-list">
         <!--个人信息及搜索框-->
         <div class="user-info">
-          <a-avatar class="rotate-on-hover" style="background-color: #87d068" @click="showMenu">
-            <template #icon>
-              <SettingTwoTone />
-            </template>
-          </a-avatar>
+          <a-badge count="5" :overflow-count="99">
+            <a-avatar class="rotate-on-hover" style="background-color: #87d068" @click="showMenu">
+              <template #icon>
+                <SettingTwoTone />
+              </template>
+            </a-avatar>
+          </a-badge>
           <span class="username">世界上最闪亮的帅哥</span>
         </div>
         <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
 
         <!--好友栏位-->
-        <div style="overflow-y: auto; background-color: whitesmoke">
+        <div style="overflow-y: auto; background-color: whitesmoke; height: 100%">
           <div v-for="(item, index) in friends" :key="index">
             <FriendItem :class="activeOrNot(item) ? 'active-item' : null" :friend="item" @click="selectFriend(item)"/>
           </div>
@@ -92,10 +94,10 @@
 // 导入表情选择组件
 import EmojiPicker from 'vue3-emoji-picker'
 import {ref, computed, h, onMounted} from 'vue';
-import { SendOutlined,UserOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
+import { SendOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
 import FriendItem from "../components/friend/FriendItem.vue";
-import {FriendPreview} from "../type/FriendLanMu";
 import OperationAll from "../components/operation/OperationAll.vue";
+import {FriendPreview} from "../type/FriendLanMu.ts";
 const friends = ref([
   { id: 20, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
   { id: 2, name: '李四', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
@@ -120,7 +122,7 @@ const messages = ref([
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLElement | null>(null);
-const showMenuSign = ref<boolean>(false);
+const showMenuSign = ref<boolean>(true);
 
 onMounted(()=>{
 
@@ -135,7 +137,7 @@ const activeOrNot = ( item:FriendPreview ) => {
   return item.id == currentFriend.value.id;
 };
 
-const selectFriend = (item) => {
+const selectFriend = (item:any) => {
   if ( item.id != currentFriend.value.id ) {
     currentFriend.value = item; // 修改当前选中的
     // 输入框清除
@@ -148,7 +150,7 @@ const selectFriend = (item) => {
   }
 };
 // 选择表情
-function onSelectEmoji(emoji) {
+function onSelectEmoji(emoji:any) {
   inputMessage.value += emoji.i;
 }
 

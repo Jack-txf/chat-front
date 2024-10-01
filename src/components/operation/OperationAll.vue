@@ -1,52 +1,117 @@
 <template>
   <div class="opt-all">
-<!--    <a-layout>-->
-<!--      <a-layout-sider theme="light">-->
-<!--        <a-list item-layout="horizontal" :data-source="data">-->
-<!--          <template #renderItem="{ item }">-->
-<!--            <a-list-item>-->
-<!--              <a-list-item-meta-->
-<!--                  description="Ant Design, a design language for background applications, is refined by Ant UED Team"-->
-<!--              >-->
-<!--                <template #title>-->
-<!--                  <a href="https://www.antdv.com/">{{ item.title }}</a>-->
-<!--                </template>-->
-<!--                <template #avatar>-->
-<!--                  <a-avatar src="https://joeschmoe.io/api/v1/random" />-->
-<!--                </template>-->
-<!--              </a-list-item-meta>-->
-<!--            </a-list-item>-->
-<!--          </template>-->
-<!--        </a-list>-->
-<!--      </a-layout-sider>-->
+    <a-layout>
+      <a-layout-sider theme="light">
 
-<!--      <a-layout-content>-->
+          <ul>
+            <li>
+              <span><FlagTwoTone style="font-size: 20px" /></span>
+              <span>登录/注册</span>
+            </li>
+            <li>
+              <span><ScheduleOutlined style="font-size: 20px" /></span>
+              <span>个人信息</span>
+            </li>
+            <li>
+              <span><UsergroupAddOutlined style="font-size: 20px" /></span>
+              <span>添加好友/群聊</span>
+            </li>
+            <li>
+              <span><WhatsAppOutlined style="font-size: 20px" /></span>
+              <span>创建群聊</span>
+            </li>
+            <li>
+              <a-badge count="123" :overflow-count="99" size="small">
+                <span><CommentOutlined style="font-size: 20px" /></span>
+                <span>消息处理</span>
+              </a-badge>
+            </li>
+          </ul>
 
-<!--      </a-layout-content>-->
-<!--    </a-layout>-->
+
+      </a-layout-sider>
+
+      <a-layout-content>
+          <div>
+            1245
+          </div>
+      </a-layout-content>
+    </a-layout>
   </div>
 </template>
 
 <script setup lang="ts">
+import {
+  FlagTwoTone,
+  UsergroupAddOutlined,
+  ScheduleOutlined,
+  WhatsAppOutlined,
+  CommentOutlined
+} from '@ant-design/icons-vue';
+import {reactive, watch, h} from "vue";
+
 interface DataItem {
+  id: number,
   title: string;
 }
+const state = reactive({
+  collapsed: false,
+  selectedKeys: ['1'],
+  openKeys: ['sub1'],
+  preOpenKeys: ['sub1'],
+});
+
+watch(
+    () => state.openKeys,
+    (_val, oldVal) => {
+      state.preOpenKeys = oldVal;
+    },
+);
+
 const data: DataItem[] = [
   {
-    title: 'Ant Design Title 1',
+    id: 1,
+    title: '登录/注册',
   },
   {
-    title: 'Ant Design Title 2',
+    id: 2,
+    title: '个人信息',
   },
   {
-    title: 'Ant Design Title 3',
+    id: 3,
+    title: '添加好友',
   },
   {
-    title: 'Ant Design Title 4',
+    id: 4,
+    title: '创建群聊',
   },
+  {
+    id: 5,
+    title: '消息处理',
+  }
 ];
 </script>
 
 <style scoped>
-
+.opt-all{
+  margin-top: 20px;
+}
+ul{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+ul>li{
+  height: 30px;
+  margin-top: 20px;
+  list-style: none;
+  transition: 0.3s;
+  cursor: pointer;
+  line-height: 30px;
+  text-align: center;
+}
+ul>li:hover{
+  background-color: navajowhite;
+}
 </style>
