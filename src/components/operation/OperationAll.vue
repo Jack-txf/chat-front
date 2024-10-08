@@ -2,7 +2,6 @@
   <div class="opt-all">
     <a-layout>
       <a-layout-sider theme="light">
-
           <ul>
             <li>
               <span><FlagTwoTone style="font-size: 20px" /></span>
@@ -27,13 +26,11 @@
               </a-badge>
             </li>
           </ul>
-
-
       </a-layout-sider>
 
       <a-layout-content>
           <div>
-            1245
+            <SignRegister />
           </div>
       </a-layout-content>
     </a-layout>
@@ -49,6 +46,7 @@ import {
   CommentOutlined
 } from '@ant-design/icons-vue';
 import {reactive, watch, h} from "vue";
+import SignRegister from "./SignRegister.vue";
 
 interface DataItem {
   id: number,
@@ -101,6 +99,7 @@ ul{
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  height: 40vh;
 }
 ul>li{
   height: 30px;
