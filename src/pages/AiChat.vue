@@ -21,7 +21,7 @@
         <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
 
         <!--好友栏位-->
-        <div style="overflow-y: auto; background-color: whitesmoke; height: 100%">
+        <div class="friend-lanmu">
           <div v-for="(item, index) in friends" :key="index">
             <FriendItem :class="activeOrNot(item) ? 'active-item' : null" :friend="item" @click="selectFriend(item)"/>
           </div>
@@ -93,7 +93,7 @@
 <script setup lang="ts">
 // 导入表情选择组件
 import EmojiPicker from 'vue3-emoji-picker'
-import {ref, computed, h, onMounted} from 'vue';
+import {ref, h, onMounted, nextTick} from 'vue';
 import { SendOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
 import FriendItem from "../components/friend/FriendItem.vue";
 import OperationAll from "../components/operation/OperationAll.vue";
@@ -121,11 +121,20 @@ const messages = ref([
   { id: 2, content: '最近怎么样?', isSelf: true },
 ]);
 const inputMessage = ref('');
-const messageList = ref<HTMLElement | null>(null);
+const messageList = ref<HTMLDivElement | null>(null);
 const showMenuSign = ref<boolean>(true);
 
 onMounted(()=>{
+  scrollToBottom();
 
+  // setInterval(()=>{
+  //   messages.value.push({
+  //     id: messages.value.length + 1,
+  //     content: '好的，我知道了',
+  //     isSelf: false,
+  //   });
+  //   scrollToBottom();
+  // }, 1000);
 });
 // 点击齿轮弹出操作========
 const showMenu = () =>{
@@ -162,7 +171,12 @@ const sendMessage = () => {
       isSelf: true,
     });
     inputMessage.value = '';
-    scrollToBottom();
+
+    nextTick(()=>{
+        scrollToBottom();
+    })
+
+
     // 模拟好友回复
     setTimeout(() => {
       messages.value.push({
@@ -170,10 +184,13 @@ const sendMessage = () => {
         content: '好的，我知道了',
         isSelf: false,
       });
+
+      nextTick(()=>{
+        scrollToBottom();
+      })
     }, 1000);
   }
 };
-// 自动滚动到底部
 const scrollToBottom = () => {
   if (messageList.value) {
     messageList.value.scrollTop = messageList.value.scrollHeight;
@@ -234,6 +251,32 @@ const scrollToBottom = () => {
   margin-left: 12px;
   font-size: 16px;
 }
+.friend-lanmu{
+  overflow-y: auto;
+  background-color: whitesmoke;
+  height: 100%
+}
+/*滚动条样式*/
+/*滚动条整体样式*/
+.friend-lanmu::-webkit-scrollbar {
+  /*高宽分别对应横竖滚动条的尺寸*/
+  width: 5px;
+  height: 1px;
+}
+
+/*滚动条里面小方块*/
+.friend-lanmu::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+  background: #ffe9bb;
+}
+
+/*滚动条里面轨道*/
+.friend-lanmu::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 5px rgba(14, 0, 0, 0.2);
+  border-radius: 10px;
+  background: #ffffff;
+}
 
 .friend-info {
   display: flex;
@@ -274,8 +317,33 @@ const scrollToBottom = () => {
 }
 
 .message-list {
+  padding-right: 10px;
+  height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
+}
+
+/*滚动条样式*/
+/*滚动条整体样式*/
+.message-list::-webkit-scrollbar {
+  /*高宽分别对应横竖滚动条的尺寸*/
+  width: 5px;
+  height: 1px;
+}
+
+/*滚动条里面小方块*/
+.message-list::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+  background: #d0d0d0;
+}
+
+/*滚动条里面轨道*/
+.message-list::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+  border-radius: 10px;
+  background: #ffffff;
 }
 
 .message {

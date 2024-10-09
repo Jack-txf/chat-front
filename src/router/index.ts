@@ -1,15 +1,15 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
 
 const routes: Array<RouteRecordRaw> = [
-    // {
-    //     path: "/",
-    //     name: "home",
-    //     component: () => import("../pages/Index.vue")
-    // },
     {
         path: "/",
         name: "aiChat",
         component: () => import("../pages/AiChat.vue")
+    },
+    {
+        path: "/test",
+        name: "home",
+        component: () => import("../pages/Index.vue")
     }
 ];
 
