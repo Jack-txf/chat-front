@@ -3,23 +3,23 @@
     <a-layout>
       <a-layout-sider theme="light">
           <ul>
-            <li @click="nowOpt = 1" :class="nowOpt == 1 ? 'li-active' : ''">
+            <li v-show="!hasLogin" @click="nowOpt = 1" :class="nowOpt == 1 ? 'li-active' : ''">
               <span><FlagTwoTone style="font-size: 20px" /></span>
               <span>登录/注册</span>
             </li>
-            <li @click="nowOpt = 2" :class="nowOpt == 2 ? 'li-active' : ''">
+            <li v-show="hasLogin" @click="nowOpt = 2" :class="nowOpt == 2 ? 'li-active' : ''">
               <span><ScheduleOutlined style="font-size: 20px" /></span>
               <span>个人信息</span>
             </li>
-            <li @click="nowOpt = 3" :class="nowOpt == 3 ? 'li-active' : ''">
+            <li v-show="hasLogin" @click="nowOpt = 3" :class="nowOpt == 3 ? 'li-active' : ''">
               <span><UsergroupAddOutlined style="font-size: 20px" /></span>
               <span>添加好友/群聊</span>
             </li>
-            <li @click="nowOpt = 4" :class="nowOpt == 4 ? 'li-active' : ''">
+            <li v-show="hasLogin" @click="nowOpt = 4" :class="nowOpt == 4 ? 'li-active' : ''">
               <span><WhatsAppOutlined style="font-size: 20px" /></span>
               <span>创建群聊</span>
             </li>
-            <li @click="nowOpt = 5" :class="nowOpt == 5 ? 'li-active' : ''">
+            <li v-show="hasLogin" @click="nowOpt = 5" :class="nowOpt == 5 ? 'li-active' : ''">
               <a-badge count="123" :overflow-count="99" size="small">
                 <span :class="nowOpt == 5 ? 'li-active sp' : 'sp'">
                   <span><CommentOutlined style="font-size: 20px" /></span>
@@ -52,7 +52,7 @@ import {
   WhatsAppOutlined,
   CommentOutlined
 } from '@ant-design/icons-vue';
-import { ref } from "vue";
+import {onBeforeMount, onMounted, ref} from "vue";
 import SignRegister from "./SignRegister.vue";
 import UserInfo from "./UserInfo.vue";
 import AddOther from "./AddOther.vue";
@@ -60,7 +60,15 @@ import CreateGroup from "./CreateGroup.vue";
 import MessageTackle from "./MessageTackle.vue";
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 
+const hasLogin = ref<boolean>(false); // 登录与否
 
+const flashStatus = () => {
+  if ( !hasLogin.value ) nowOpt.value = 1;
+  else nowOpt.value = 2;
+}
+onBeforeMount(()=>{
+  flashStatus();
+})
 </script>
 
 <style scoped>
