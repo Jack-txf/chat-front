@@ -1,15 +1,157 @@
 <template>
   <div>
-    登录注册
+    <a-divider orientation="left">{{  showTitle }}</a-divider>
+    <a-row>
+    <!-- 账号密码登录 -->
+        <a-col v-if="nowChoose == 1" :offset="1" class="animate__animated animate__fadeInBottomRight">
+          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+            <a-form-item label="账号" name="username" :rules="[{ required: true, message: '请输入账号' }]">
+              <a-input v-model:value="formState.username" :allow-clear="true">
+                <template #prefix>
+                  <UserOutlined class="site-form-item-icon" />
+                </template>
+              </a-input>
+            </a-form-item>
+
+            <a-form-item label="密码" name="password" :rules="[{ required: true, message: '请输入密码' }]">
+              <a-input-password v-model:value="formState.password">
+                <template #prefix>
+                  <LockOutlined class="site-form-item-icon" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+
+            <a-form-item>
+              <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
+                登录
+              </a-button>
+              &nbsp;&nbsp;&nbsp;<span class="change-login" @click="changeLoginMethod">换个方式登录</span>&nbsp;&nbsp;&nbsp;OR&nbsp;&nbsp;
+              <a href="#" @click="nowChoose = 3">去注册一个</a>
+            </a-form-item>
+          </a-form>
+        </a-col>
+
+        <!-- 手机验证码登录 -->
+        <a-col v-else-if="nowChoose == 2" :offset="1" class="animate__animated animate__fadeInTopRight">
+          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+            <a-form-item label="手机号" name="username" :rules="[{ required: true, message: '请输入手机号' }]">
+              <a-input v-model:value="formState.username" :allow-clear="true">
+                <template #prefix>
+                  <PhoneFilled class="site-form-item-icon" />
+                </template>
+              </a-input>
+            </a-form-item>
+
+            <a-form-item label="验证码" name="password" :rules="[{ required: true, message: '请输入验证码' }]">
+              <a-input-password v-model:value="formState.password">
+                <template #prefix>
+                  <RedditSquareFilled class="site-form-item-icon" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+
+            <a-form-item>
+              <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
+                登录
+              </a-button>
+              &nbsp;&nbsp;&nbsp;<span class="change-login" @click="changeLoginMethod">换个方式登录</span>&nbsp;&nbsp;&nbsp;OR&nbsp;&nbsp;
+              <a href="#" @click="nowChoose = 3">去注册一个</a>
+            </a-form-item>
+          </a-form>
+        </a-col>
+        <!-- 注册账号 -->
+        <a-col v-else-if="nowChoose == 3" :offset="1" class="animate__animated animate__fadeInRight">
+          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+            <a-form-item label="手机号" name="username" :rules="[{ required: true, message: '请输入手机号' }]">
+              <a-input v-model:value="formState.username" :allow-clear="true">
+                <template #prefix>
+                  <PhoneFilled class="site-form-item-icon" />
+                </template>
+              </a-input>
+            </a-form-item>
+
+            <a-form-item label="验证码" name="password" :rules="[{ required: true, message: '请输入验证码' }]">
+              <a-input-password v-model:value="formState.password">
+                <template #prefix>
+                  <RedditSquareFilled class="site-form-item-icon" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+
+            <a-form-item>
+              <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
+                注册账号
+              </a-button>
+              &nbsp;&nbsp;
+              <a href="#" @click="nowChoose = 1">去登录</a>
+            </a-form-item>
+          </a-form>
+        </a-col>
+    </a-row>
   </div>
 </template>
 
-<script>
-export default {
-  name: "SignRegister"
+<script setup lang="ts">
+import 'animate.css';
+import {reactive, computed, ref} from 'vue';
+import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled } from '@ant-design/icons-vue';
+
+const nowChoose = ref<number>(1); // 现在选择的是哪个
+// 计算属性
+let showTitle = computed<string>(()=>{
+  switch (nowChoose.value) {
+    case 1:
+      return '账号密码登录';
+    case 2:
+      return '手机号验证码登录';
+    default:
+      return '注册账户';
+  }
+})
+const changeLoginMethod = ()=>{
+  if (nowChoose.value == 1 ) nowChoose.value = 2;
+  else if (nowChoose.value == 2 ) nowChoose.value = 1;
 }
+
+interface FormState {
+  username: string;
+  password: string;
+  remember: boolean;
+}
+const formState = reactive<FormState>({
+  username: '',
+  password: '',
+  remember: true,
+});
+const onFinish = (values: any) => {
+  console.log('Success:', values);
+};
+
+const onFinishFailed = (errorInfo: any) => {
+  console.log('Failed:', errorInfo);
+};
+const disabled = computed(() => {
+  return !(formState.username && formState.password);
+});
 </script>
 
 <style scoped>
+.change-login{
+  cursor: pointer;
+  color: darkgray;
+  transition: 0.3s;
+}
+.change-login:hover{
+  color: orange;
+}
 
+#components-form-demo-normal-login .login-form {
+  max-width: 300px;
+}
+#components-form-demo-normal-login .login-form-forgot {
+  float: right;
+}
+#components-form-demo-normal-login .login-form-button {
+  width: 100%;
+}
 </style>

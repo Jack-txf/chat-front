@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@types/axios": "^0.14.0",
+    "animate.css": "^4.1.1",
     "ant-design-vue": "^4.2.3",
     "axios": "^1.7.3",
     "pinia": "^2.2.0",

@@ -10,6 +10,9 @@ import 'ant-design-vue/dist/reset.css';
 // 导入样式
 import 'vue3-emoji-picker/css'
 
+// 引入animate动画库
+// import 'animate.css'
+
 // 引入路由
 import {router} from "./router";
 
