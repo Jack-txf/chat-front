@@ -33,22 +33,25 @@
 
         <!-- 手机验证码登录 -->
         <a-col v-else-if="nowChoose == 2" :offset="1" class="animate__animated animate__fadeInTopRight">
-          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+          <a-form :model="phoneCodeLoginForm" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
             <a-form-item label="手机号" name="username" :rules="[{ required: true, message: '请输入手机号' }]">
-              <a-input v-model:value="formState.username" :allow-clear="true">
+              <a-input v-model:value="phoneCodeLoginForm.phone" :allow-clear="true" :maxlength="11">
                 <template #prefix>
                   <PhoneFilled class="site-form-item-icon" />
                 </template>
               </a-input>
             </a-form-item>
 
-            <a-form-item label="验证码" name="password" :rules="[{ required: true, message: '请输入验证码' }]">
-              <a-input-password v-model:value="formState.password">
+            <a-form-item label="验证码" style="width: 135px;" name="password" :rules="[{ required: true, message: '请输入验证码' }]" >
+              <a-input id="inputNumber" v-model:value="phoneCodeLoginForm.code" :maxlength="6" :allow-clear="true">
                 <template #prefix>
                   <RedditSquareFilled class="site-form-item-icon" />
                 </template>
-              </a-input-password>
+              </a-input>
             </a-form-item>
+            <a-button style="position: absolute; top: 116px; left: 150px" type="primary" class="login-form-button mybtn">
+              发送验证码
+            </a-button>
 
             <a-form-item>
               <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
@@ -97,6 +100,13 @@ import {reactive, computed, ref} from 'vue';
 import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled } from '@ant-design/icons-vue';
 
 const nowChoose = ref<number>(1); // 现在选择的是哪个
+
+// 手机号验证码登录数据
+const phoneCodeLoginForm = reactive({
+  phone: '',
+  code: ''
+});
+
 // 计算属性
 let showTitle = computed<string>(()=>{
   switch (nowChoose.value) {
@@ -136,6 +146,12 @@ const disabled = computed(() => {
 </script>
 
 <style scoped>
+.mybtn{
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  width: 80px;
+}
 .change-login{
   cursor: pointer;
   color: darkgray;
