@@ -5,7 +5,7 @@
     <!-- 账号密码登录 -->
         <a-col v-if="nowChoose == 1" :offset="1" class="animate__animated animate__fadeInBottomRight">
           <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
-            <a-form-item label="账号" name="username" :rules="[{ required: true, message: '请输入账号' }]">
+            <a-form-item label="账号" name="loginPhone" :rules="[{ required: true, message: '请输入账号' }]">
               <a-input v-model:value="formState.username" :allow-clear="true">
                 <template #prefix>
                   <UserOutlined class="site-form-item-icon" />
@@ -34,7 +34,7 @@
         <!-- 手机验证码登录 -->
         <a-col v-else-if="nowChoose == 2" :offset="1" class="animate__animated animate__fadeInTopRight">
           <a-form :model="phoneCodeLoginForm" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
-            <a-form-item label="手机号" name="username" :rules="[{ required: true, message: '请输入手机号' }]">
+            <a-form-item label="手机号" name="loginPhone" :rules="[{ required: true, message: '请输入手机号' }]">
               <a-input v-model:value="phoneCodeLoginForm.phone" :allow-clear="true" :maxlength="11">
                 <template #prefix>
                   <PhoneFilled class="site-form-item-icon" />
@@ -42,7 +42,7 @@
               </a-input>
             </a-form-item>
 
-            <a-form-item label="验证码" style="width: 135px;" name="password" :rules="[{ required: true, message: '请输入验证码' }]" >
+            <a-form-item label="验证码" style="width: 135px;" name="loginCode" :rules="[{ required: true, message: '请输入验证码' }]" >
               <a-input id="inputNumber" v-model:value="phoneCodeLoginForm.code" :maxlength="6" :allow-clear="true">
                 <template #prefix>
                   <RedditSquareFilled class="site-form-item-icon" />
@@ -64,22 +64,25 @@
         </a-col>
         <!-- 注册账号 -->
         <a-col v-else-if="nowChoose == 3" :offset="1" class="animate__animated animate__fadeInRight">
-          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
-            <a-form-item label="手机号" name="username" :rules="[{ required: true, message: '请输入手机号' }]">
-              <a-input v-model:value="formState.username" :allow-clear="true">
+          <a-form :model="registerForm" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+            <a-form-item label="手机号" name="retgisterPhone" :rules="[{ required: true, message: '请输入手机号' }]">
+              <a-input v-model:value="registerForm.phone" :allow-clear="true">
                 <template #prefix>
                   <PhoneFilled class="site-form-item-icon" />
                 </template>
               </a-input>
             </a-form-item>
 
-            <a-form-item label="验证码" name="password" :rules="[{ required: true, message: '请输入验证码' }]">
-              <a-input-password v-model:value="formState.password">
+            <a-form-item label="验证码" style="width: 135px;" name="retgisterCode" :rules="[{ required: true, message: '请输入验证码' }]">
+              <a-input v-model:value="registerForm.code" :maxlength="6" :allow-clear="true">
                 <template #prefix>
                   <RedditSquareFilled class="site-form-item-icon" />
                 </template>
-              </a-input-password>
+              </a-input>
             </a-form-item>
+            <a-button style="position: absolute; top: 116px; left: 150px" type="primary" class="login-form-button mybtn">
+              发送验证码
+            </a-button>
 
             <a-form-item>
               <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
@@ -103,6 +106,12 @@ const nowChoose = ref<number>(1); // 现在选择的是哪个
 
 // 手机号验证码登录数据
 const phoneCodeLoginForm = reactive({
+  phone: '',
+  code: ''
+});
+
+// 注册表单数据
+const registerForm = reactive({
   phone: '',
   code: ''
 });
