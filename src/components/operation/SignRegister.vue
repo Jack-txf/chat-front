@@ -22,7 +22,7 @@
             </a-form-item>
 
             <a-form-item>
-              <a-button :disabled="disabled" type="primary" html-type="submit" class="login-form-button">
+              <a-button :disabled="disabled" type="primary" class="login-form-button" @click="userNamePasswordLogin">
                 登录
               </a-button>
               &nbsp;&nbsp;&nbsp;<span class="change-login" @click="changeLoginMethod">换个方式登录</span>&nbsp;&nbsp;&nbsp;OR&nbsp;&nbsp;
@@ -99,8 +99,21 @@
 
 <script setup lang="ts">
 import 'animate.css';
-import {reactive, computed, ref} from 'vue';
+import {reactive, computed, ref, toRefs} from 'vue';
 import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled } from '@ant-design/icons-vue';
+import { allChatStore} from "../../store";
+const state = allChatStore();
+const {hasLogin} = toRefs(state);
+
+const emits = defineEmits(['update:opt']);
+// 账号密码登录
+const userNamePasswordLogin = () => {
+  // 修改pinia的登录状态
+  hasLogin.value = true;
+  // 假设要改变传递过来的数据对象中的某个属性值
+  // const newData = {...props.opt, key: 'new value' };
+  // emits('update:opt', newData);
+}
 
 const nowChoose = ref<number>(1); // 现在选择的是哪个
 
@@ -152,6 +165,9 @@ const onFinishFailed = (errorInfo: any) => {
 const disabled = computed(() => {
   return !(formState.username && formState.password);
 });
+
+
+
 </script>
 
 <style scoped>

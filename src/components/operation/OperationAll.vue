@@ -32,7 +32,7 @@
 
       <a-layout-content>
           <div>
-            <SignRegister v-show="1 == nowOpt"/>
+            <SignRegister v-model:opt="nowOpt" v-show="!hasLogin"/>
             <UserInfo v-show="2 == nowOpt"/>
             <AddOther v-show="3 == nowOpt"/>
             <CreateGroup v-show="4 == nowOpt"/>
@@ -52,15 +52,18 @@ import {
   WhatsAppOutlined,
   CommentOutlined
 } from '@ant-design/icons-vue';
-import {onBeforeMount, onMounted, ref} from "vue";
+import {onBeforeMount, ref, toRefs} from "vue";
 import SignRegister from "./SignRegister.vue";
 import UserInfo from "./UserInfo.vue";
 import AddOther from "./AddOther.vue";
 import CreateGroup from "./CreateGroup.vue";
 import MessageTackle from "./MessageTackle.vue";
-const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 
-const hasLogin = ref<boolean>(false); // 登录与否
+import {allChatStore} from "../../store";
+const state = allChatStore();
+const {hasLogin} = toRefs(state)
+
+const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 
 const flashStatus = () => {
   if ( !hasLogin.value ) nowOpt.value = 1;
