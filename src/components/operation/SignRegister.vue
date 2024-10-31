@@ -105,14 +105,19 @@ import { allChatStore} from "../../store";
 const state = allChatStore();
 const {hasLogin} = toRefs(state);
 
-const emits = defineEmits(['update:opt']);
+// 定义props
+// const props = defineProps<{
+//   nowOpt: number;
+// }>();
+// 定义emits
+const emit = defineEmits(['updateValue']);
+
 // 账号密码登录
 const userNamePasswordLogin = () => {
   // 修改pinia的登录状态
   hasLogin.value = true;
-  // 假设要改变传递过来的数据对象中的某个属性值
-  // const newData = {...props.opt, key: 'new value' };
-  // emits('update:opt', newData);
+  const newValue = 2;
+  emit('updateValue', newValue);
 }
 
 const nowChoose = ref<number>(1); // 现在选择的是哪个

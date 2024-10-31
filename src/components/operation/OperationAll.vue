@@ -32,7 +32,7 @@
 
       <a-layout-content>
           <div>
-            <SignRegister v-model:opt="nowOpt" v-show="!hasLogin"/>
+            <SignRegister :nowOpt="nowOpt" v-show="!hasLogin" @updateValue="updateNowOpt"/>
             <UserInfo v-show="2 == nowOpt"/>
             <AddOther v-show="3 == nowOpt"/>
             <CreateGroup v-show="4 == nowOpt"/>
@@ -64,6 +64,9 @@ const state = allChatStore();
 const {hasLogin} = toRefs(state)
 
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
+const updateNowOpt = (newVal:number) =>{
+  nowOpt.value = newVal;
+}
 
 const flashStatus = () => {
   if ( !hasLogin.value ) nowOpt.value = 1;
