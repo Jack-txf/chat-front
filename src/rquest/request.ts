@@ -3,8 +3,13 @@ import type { AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 
 // 基本配置
 const http = axios.create({
-    baseURL: 'http://your-api-base-url',
-    timeout: 5000
+    // baseURL: 'http://127.0.0.1:9005/api',
+    timeout: 10000,
+    headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE'
+    }
 });
 
 // 请求拦截器

@@ -4,17 +4,17 @@
     <a-row>
     <!-- 账号密码登录 -->
         <a-col v-if="nowChoose == 1" :offset="1" class="animate__animated animate__fadeInBottomRight">
-          <a-form :model="formState" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
-            <a-form-item label="账号" name="loginPhone" :rules="[{ required: true, message: '请输入账号' }]">
-              <a-input v-model:value="formState.username" :allow-clear="true">
+          <a-form :model="loginUserPwd" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
+            <a-form-item label="账号" name="loginPhone">
+              <a-input v-model:value="loginUserPwd.username" :allow-clear="true">
                 <template #prefix>
                   <UserOutlined class="site-form-item-icon" />
                 </template>
               </a-input>
             </a-form-item>
 
-            <a-form-item label="密码" name="password" :rules="[{ required: true, message: '请输入密码' }]">
-              <a-input-password v-model:value="formState.password">
+            <a-form-item label="密码" name="password">
+              <a-input-password v-model:value="loginUserPwd.password">
                 <template #prefix>
                   <LockOutlined class="site-form-item-icon" />
                 </template>
@@ -102,6 +102,10 @@ import 'animate.css';
 import {reactive, computed, ref, toRefs} from 'vue';
 import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled } from '@ant-design/icons-vue';
 import { allChatStore} from "../../store";
+
+import {LoginUser} from "../../type/userType.ts"; // 引入类型
+import {usernamePwdLoginApi} from "../../api/userApi.ts"
+
 const state = allChatStore();
 const {hasLogin} = toRefs(state);
 
@@ -113,11 +117,21 @@ const {hasLogin} = toRefs(state);
 const emit = defineEmits(['updateValue']);
 
 // 账号密码登录
+const loginUserPwd = ref<LoginUser>({
+  username: '',
+  password: ''
+});
 const userNamePasswordLogin = () => {
-  // 修改pinia的登录状态
-  hasLogin.value = true;
-  const newValue = 2;
-  emit('updateValue', newValue);
+  usernamePwdLoginApi(loginUserPwd.value)
+      .then( res => {
+        console.log(res)
+        // 修改pinia的登录状态
+        hasLogin.value = true;
+        const newValue = 2;
+        emit('updateValue', newValue);
+      }) .catch( err =>{
+        console.log(err)
+  })
 }
 
 const nowChoose = ref<number>(1); // 现在选择的是哪个
@@ -150,16 +164,16 @@ const changeLoginMethod = ()=>{
   else if (nowChoose.value == 2 ) nowChoose.value = 1;
 }
 
-interface FormState {
-  username: string;
-  password: string;
-  remember: boolean;
-}
-const formState = reactive<FormState>({
-  username: '',
-  password: '',
-  remember: true,
-});
+// interface FormState {
+//   username: string;
+//   password: string;
+//   remember: boolean;
+// }
+// const formState = reactive<FormState>({
+//   username: '',
+//   password: '',
+//   remember: true,
+// });
 const onFinish = (values: any) => {
   console.log('Success:', values);
 };
@@ -168,7 +182,7 @@ const onFinishFailed = (errorInfo: any) => {
   console.log('Failed:', errorInfo);
 };
 const disabled = computed(() => {
-  return !(formState.username && formState.password);
+  return !(loginUserPwd.value.username && loginUserPwd.value.password);
 });
 
 

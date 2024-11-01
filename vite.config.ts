@@ -13,24 +13,28 @@ export default defineConfig({
   plugins: [vue()],
   // 配置前端服务地址和端口
   server: {
-    host: '0.0.0.0',
+    host: '127.0.0.1',
     port: 8999,
     // 是否开启 https
     https: false,
     // 设置反向代理，跨域
-    // proxy: {
-    //   '/api1': {
-    //     // 后台地址
-    //     target: 'http://127.0.0.1:8990/',
-    //     changeOrigin: true,
-    //     rewrite: path => path.replace(/^\/api1/, '')
-    //   },
-    //   '/api2': {
-    //     // 后台地址
-    //     target: 'http://127.0.0.1:8956/',
-    //     changeOrigin: true,
-    //     rewrite: path => path.replace(/^\/api2/, '')
-    //   }
-    // }
+    proxy: {
+      '/api': {
+        // 后台地址
+        target: 'http://127.0.0.1:9005',
+        changeOrigin: true,
+        rewrite: path => {
+          let str = path.replace(/^\/api/, ``)
+          console.log(str)
+          return str
+        }
+      }
+      // '/api2': {
+      //   // 后台地址
+      //   target: 'http://127.0.0.1:8956/',
+      //   changeOrigin: true,
+      //   rewrite: path => path.replace(/^\/api2/, '')
+      // }
+    }
   }
 })

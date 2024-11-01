@@ -1,5 +1,6 @@
 {
-  "include": ["src/**/*.ts"],
+//  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
   "files": [],
   "references": [
     {
