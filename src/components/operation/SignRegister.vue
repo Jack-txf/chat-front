@@ -2,7 +2,7 @@
   <div>
     <a-divider orientation="left">{{  showTitle }}</a-divider>
     <a-row>
-    <!-- 账号密码登录 -->
+         <!-- 账号密码登录 -->
         <a-col v-if="nowChoose == 1" :offset="1" class="animate__animated animate__fadeInBottomRight">
           <a-form :model="loginUserPwd" name="normal_login" class="login-form" layout="vertical" @finish="onFinish" @finishFailed="onFinishFailed">
             <a-form-item label="账号" name="loginPhone">
@@ -22,7 +22,8 @@
             </a-form-item>
 
             <a-form-item>
-              <a-button :disabled="disabled" type="primary" class="login-form-button" @click="userNamePasswordLogin">
+              <a-button :disabled="disabled" type="primary" class="login-form-button" @click="userNamePasswordLogin" :loading="loginUserPwdBtnLoad">
+                <template #icon><BulbTwoTone /></template>
                 登录
               </a-button>
               &nbsp;&nbsp;&nbsp;<span class="change-login" @click="changeLoginMethod">换个方式登录</span>&nbsp;&nbsp;&nbsp;OR&nbsp;&nbsp;
@@ -100,8 +101,9 @@
 <script setup lang="ts">
 import 'animate.css';
 import {reactive, computed, ref, toRefs} from 'vue';
-import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled } from '@ant-design/icons-vue';
+import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled,BulbTwoTone } from '@ant-design/icons-vue';
 import { allChatStore} from "../../store";
+import { message } from 'ant-design-vue';
 
 import {LoginUser} from "../../type/userType.ts"; // 引入类型
 import {usernamePwdLoginApi} from "../../api/userApi.ts"
@@ -121,17 +123,26 @@ const loginUserPwd = ref<LoginUser>({
   username: '',
   password: ''
 });
+const loginUserPwdBtnLoad = ref<boolean>(false)
 const userNamePasswordLogin = () => {
+  loginUserPwdBtnLoad.value = true;
   usernamePwdLoginApi(loginUserPwd.value)
-      .then( res => {
-        console.log(res)
-        // 修改pinia的登录状态
-        hasLogin.value = true;
-        const newValue = 2;
-        emit('updateValue', newValue);
-      }) .catch( err =>{
+      .then( (res:any) => {
+        if ( res.code == 200 ) { // 账号密码登录成功
+          // 修改pinia的登录状态
+          hasLogin.value = true;
+          const newValue = 2;
+          emit('updateValue', newValue);
+        } else { // 失败
+          message.error({
+            content: () => res.data.msg,
+          });
+        }
+        loginUserPwdBtnLoad.value = false;
+      }).catch( err =>{
         console.log(err)
-  })
+        loginUserPwdBtnLoad.value = false;
+      })
 }
 
 const nowChoose = ref<number>(1); // 现在选择的是哪个
@@ -164,16 +175,6 @@ const changeLoginMethod = ()=>{
   else if (nowChoose.value == 2 ) nowChoose.value = 1;
 }
 
-// interface FormState {
-//   username: string;
-//   password: string;
-//   remember: boolean;
-// }
-// const formState = reactive<FormState>({
-//   username: '',
-//   password: '',
-//   remember: true,
-// });
 const onFinish = (values: any) => {
   console.log('Success:', values);
 };

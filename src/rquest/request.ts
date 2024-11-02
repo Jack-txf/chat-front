@@ -3,7 +3,8 @@ import type { AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 
 // 基本配置
 const http = axios.create({
-    // baseURL: 'http://127.0.0.1:9005/api',
+    baseURL: 'http://127.0.0.1:9005',
+    // baseURL: '/api',
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
