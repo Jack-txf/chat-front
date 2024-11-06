@@ -1,5 +1,5 @@
 export interface FriendPreview {
-    id:number,
-    name:string,
+    uid:number,
+    nick:string,
     lastMessage:string
 }

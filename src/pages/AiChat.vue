@@ -16,13 +16,22 @@
               </template>
             </a-avatar>
           </a-badge>
-          <span class="username">世界上最闪亮的帅哥</span>
+          <span class="username">{{hasLogin ? nick : '未登录'}}</span>
         </div>
         <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
 
         <!--好友栏位-->
         <div class="friend-lanmu">
-          <div v-for="(item, index) in friends" :key="index">
+          <div v-if="friends.length <= 0">
+            <a-empty style="margin-top: 20px">
+              <template #description>
+                <span style="color: darkgray">
+                  您还没有朋友
+                </span>
+              </template>
+            </a-empty>
+          </div>
+          <div v-else v-for="(item, index) in friends" :key="index">
             <FriendItem :class="activeOrNot(item) ? 'active-item' : null" :friend="item" @click="selectFriend(item)"/>
           </div>
         </div>
@@ -32,7 +41,7 @@
       <a-layout>
         <!--当前聊天框的 名称-->
         <a-layout-header class="chat-header">
-          <span v-if="currentFriend">{{ currentFriend.name }}</span>
+          <span v-if="currentFriend">{{ currentFriend.nick }}</span>
         </a-layout-header>
 
         <!--聊天主体------------------- -->
@@ -43,8 +52,8 @@
                 :key="message.id"
                 :class="['message', message.isSelf ? 'message-self' : 'message-friend']"
             >
-              <a-avatar :size="32" :src="currentFriend?.avatar">
-                {{ message.isSelf ? '我' : currentFriend?.name.charAt(0) }}
+              <a-avatar :size="32">
+                {{ message.isSelf ? '我' : currentFriend?.nick.charAt(0) }}
               </a-avatar>
               <a-card class="message-bubble">
                 {{ message.content }}
@@ -93,28 +102,21 @@
 <script setup lang="ts">
 // 导入表情选择组件
 import EmojiPicker from 'vue3-emoji-picker'
-import {ref, h, onMounted, nextTick} from 'vue';
+import {ref, h, onMounted, nextTick, toRefs, onBeforeUnmount} from 'vue';
 import { SendOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
 import FriendItem from "../components/friend/FriendItem.vue";
 import OperationAll from "../components/operation/OperationAll.vue";
 import {FriendPreview} from "../type/FriendLanMu.ts";
-const friends = ref([
-  { id: 20, name: '张三', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊,今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊，今天天气真好好大夫撒谎大赛哦回答搜i很大死哦等哈搜i很大赛哦好滴哦啊是大好大黑丝哦啊' },
-  { id: 2, name: '李四', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
-  { id: 3, name: 'asdsa', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 4, name: 'dqwq', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
-  { id: 5, name: '陈狂帅', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
-  { id: 6, name: '赵丽虎', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 7, name: '娇滴滴', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
-  { id: 8, name: '黄轲', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
-  { id: 9, name: '陈慧', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 10, name: '田小锋', avatar: '/friend-avatar-1.jpg', lastMessage: '今天天气真好' },
-  { id: 11, name: '刘成凯', avatar: '/friend-avatar-2.jpg', lastMessage: '周末有空吗？' },
-  { id: 12, name: '边佳旭', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 13, name: '额密密麻麻', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 14, name: '哈哈哈', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-  { id: 15, name: '123123', avatar: '/friend-avatar-3.jpg', lastMessage: '记得带伞哦' },
-]);
+// 引入pinia
+import {allChatStore} from "../store";
+// 引入websocket服务
+import {WebSocketService} from '../websocket/websocket.ts';
+// import {getFriendsApi} from "../api/userApi.ts";
+const state = allChatStore();
+const {hasLogin, nick} = toRefs(state)
+
+
+const friends = ref<FriendPreview[]>([]);
 const currentFriend = ref(friends.value[0]); // 当前选中的哪个
 const messages = ref([
   { id: 1, content: '你好啊!', isSelf: false },
@@ -126,34 +128,48 @@ const showMenuSign = ref<boolean>(true);
 
 onMounted(()=>{
   scrollToBottom();
-
-  // setInterval(()=>{
-  //   messages.value.push({
-  //     id: messages.value.length + 1,
-  //     content: '好的，我知道了',
-  //     isSelf: false,
-  //   });
-  //   scrollToBottom();
-  // }, 1000);
+  webSocketFuncation(); // 开启websocket服务
 });
+onBeforeUnmount(() => {
+  // 清理操作，如果需要的话
+  if ( webSocketService != null ) {
+    webSocketService.close();
+  }
+});
+// websocket服务对象
+let webSocketService:WebSocketService|null = null;
+const webSocketFuncation = () => {
+  if ( hasLogin ) { // 如果已经登录过了
+    webSocketService = new WebSocketService();
+  }
+};
+
+
+// 加载好友
+// const flushFriendsList = () => {
+//   getFriendsApi().then((res:any)=>{
+//     console.log(res.data)
+//   }).catch((err:any)=>{
+//     console.log(err)
+//   })
+// }
 // 点击齿轮弹出操作========
 const showMenu = () =>{
   showMenuSign.value = !showMenuSign.value;
 };
 //==================
-
 const activeOrNot = ( item:FriendPreview ) => {
-  return item.id == currentFriend.value.id;
+  return item.uid == currentFriend.value.uid;
 };
 
 const selectFriend = (item:any) => {
-  if ( item.id != currentFriend.value.id ) {
+  if ( item.id != currentFriend.value.uid ) {
     currentFriend.value = item; // 修改当前选中的
     // 输入框清除
     inputMessage.value = '';
     // 在实际应用中，这里应该加载选中好友的聊天记录
     messages.value = [
-      { id: 1, content: `你好，我是${currentFriend.value.name}`, isSelf: false },
+      { id: 1, content: `你好，我是${currentFriend.value.nick}`, isSelf: false },
       { id: 2, content: '很高兴认识你!', isSelf: true },
     ];
   }

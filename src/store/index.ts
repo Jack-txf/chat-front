@@ -4,17 +4,15 @@ export const allChatStore = defineStore('home',{
     state:()=>{
         return{
             hasLogin:false,
-            num:0
+            nick: ''
         }
     },
 
     actions:{
-        changeNum(){
-            this.num ++
-        }
+
     },
     getters:{
-        getNum:state=>state.num,
+        getNum:state=>state.nick,
         getHasLogin:state => state.hasLogin
     },
     //数据持久化配置 这里是当前所有变量都持久化

@@ -1,10 +1,10 @@
 <template>
   <div class="friend-all fitem">
     <div class="friend-avator">
-      <a-avatar :size="32" class="active-checked">{{ props.friend.name.charAt(0) }}</a-avatar>
+      <a-avatar :size="32" class="active-checked">{{ props.friend.nick.charAt(0) }}</a-avatar>
     </div>
     <div class="friend-name">
-      <span class="friend-name" :title="props.friend.name">{{ props.friend.name }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      <span class="friend-name" :title="props.friend.nick">{{ props.friend.nick }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </div>
     <div class="last-msg">
       <span class="last-message" :title="props.friend.lastMessage">{{ props.friend.lastMessage }}</span>
@@ -13,7 +13,6 @@
 </template>
 
 <script setup lang="ts">
-import {defineProps} from "vue";
 import {FriendPreview} from "../../type/FriendLanMu";
 
 const props = defineProps<{

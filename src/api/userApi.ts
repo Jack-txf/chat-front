@@ -6,4 +6,9 @@ async function usernamePwdLoginApi( loginUser:LoginUser){
         .post('/chatUser/login1', loginUser);
 }
 
-export {usernamePwdLoginApi}
+async function getFriendsApi(){
+    return await http
+        .get('/chatUser/getMyFriends');
+}
+
+export {usernamePwdLoginApi,getFriendsApi}

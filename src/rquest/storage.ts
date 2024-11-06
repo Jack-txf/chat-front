@@ -62,4 +62,4 @@ class LocalStorageService implements StorageService {
 // 创建一个全局可用的实例（可选）
 const allChatStorage = new LocalStorageService('allChat_'); // 你可以根据需要添加前缀来避免键名冲突
 
-export { StorageService, LocalStorageService, allChatStorage };
+export { LocalStorageService, allChatStorage };

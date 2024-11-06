@@ -58,6 +58,7 @@ import UserInfo from "./UserInfo.vue";
 import AddOther from "./AddOther.vue";
 import CreateGroup from "./CreateGroup.vue";
 import MessageTackle from "./MessageTackle.vue";
+import {getFriendsApi} from "../../api/userApi.ts";
 
 import {allChatStore} from "../../store";
 const state = allChatStore();
@@ -66,14 +67,24 @@ const {hasLogin} = toRefs(state)
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 const updateNowOpt = (newVal:number) =>{
   nowOpt.value = newVal;
+  flushFriendsList();
 }
 
 const flashStatus = () => {
   if ( !hasLogin.value ) nowOpt.value = 1;
   else nowOpt.value = 2;
 }
+const flushFriendsList = () => {
+  getFriendsApi().then((res:any)=>{
+    console.log(res.data)
+  }).catch((err:any)=>{
+    // console.log(err)
+  })
+}
+
 onBeforeMount(()=>{
   flashStatus();
+  flushFriendsList(); //刷新好友列表
 })
 </script>
 

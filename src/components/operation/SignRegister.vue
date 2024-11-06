@@ -104,12 +104,13 @@ import {reactive, computed, ref, toRefs} from 'vue';
 import { UserOutlined, LockOutlined, PhoneFilled,RedditSquareFilled,BulbTwoTone } from '@ant-design/icons-vue';
 import { allChatStore} from "../../store";
 import { message } from 'ant-design-vue';
+import {allChatStorage} from '../../rquest/storage.ts'
 
 import {LoginUser} from "../../type/userType.ts"; // 引入类型
 import {usernamePwdLoginApi} from "../../api/userApi.ts"
 
 const state = allChatStore();
-const {hasLogin} = toRefs(state);
+const {hasLogin, nick} = toRefs(state);
 
 // 定义props
 // const props = defineProps<{
@@ -129,6 +130,10 @@ const userNamePasswordLogin = () => {
   usernamePwdLoginApi(loginUserPwd.value)
       .then( (res:any) => {
         if ( res.code == 200 ) { // 账号密码登录成功
+          // 昵称存进来
+          nick.value = res.data.userInfo.nick
+          // 存入token
+          allChatStorage.set('chattoken', res.data.chatToken);
           // 修改pinia的登录状态
           hasLogin.value = true;
           const newValue = 2;
