@@ -9,7 +9,10 @@ export const allChatStore = defineStore('home',{
     },
 
     actions:{
-
+        clearState() {
+            this.hasLogin = false;
+            this.nick = '';
+        }
     },
     getters:{
         getNum:state=>state.nick,

@@ -1,4 +1,5 @@
 import {allChatStorage} from '../rquest/storage'
+
 export class WebSocketService {
     private socket: WebSocket | null = null;
     private callbacks: Record<string, (data: any) => void> = {};
@@ -14,13 +15,19 @@ export class WebSocketService {
         this.socket = new WebSocket('ws://127.0.0.1:9005/txfChat?token=' + chattoken);
 
         this.socket.onopen = () => {
-            console.log('WebSocket connection opened');
+            console.log('WebSocket打开');
         };
 
         this.socket.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            if (this.callbacks[data.type]) {
-                this.callbacks[data.type](data.payload);
+            const message = JSON.parse(event.data);
+            console.log(message)
+            console.log(event.data)
+            if (this.callbacks[message.type]) {
+                // 如果有对应类型的回调，则调用它
+                this.callbacks[message.type](message.content);
+            } else {
+                // 如果没有对应类型的回调，可以选择记录日志或做其他处理
+                console.warn(`没有相应类型的消息处理: ${message.type}`);
             }
         };
 
@@ -32,6 +39,8 @@ export class WebSocketService {
 
         this.socket.onerror = (error) => {
             console.error('WebSocket error:', error);
+            // 发生错误
+            allChatStorage.clear();
         };
     }
 
@@ -39,15 +48,15 @@ export class WebSocketService {
         this.socket?.close(); // 关闭连接
     }
 
-    on(type: string, callback: (data: any) => void) {
+    public on(type: string, callback: (data: any) => void) {
         this.callbacks[type] = callback;
     }
 
-    send(data: { type: string; payload: any }) {
+    public send(data: { type: string; payload: any }) {
         if (this.socket && this.socket.readyState === WebSocket.OPEN) {
             this.socket.send(JSON.stringify(data));
         } else {
-            console.error('WebSocket is not open');
+            console.error('WebSocket还没打开呢');
         }
     }
 }

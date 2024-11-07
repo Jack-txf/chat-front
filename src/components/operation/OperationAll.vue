@@ -64,10 +64,14 @@ import {allChatStore} from "../../store";
 const state = allChatStore();
 const {hasLogin} = toRefs(state)
 
+// 定义emits
+const emit = defineEmits(['connectWebsocket']);
+
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
-const updateNowOpt = (newVal:number) =>{
+const updateNowOpt = (newVal:number) =>{ // 传递给子组件的方法，子组件登录成功了，会调用这个
   nowOpt.value = newVal;
   flushFriendsList();
+  emit('connectWebsocket'); // 执行父组件传过来的方法
 }
 
 const flashStatus = () => {

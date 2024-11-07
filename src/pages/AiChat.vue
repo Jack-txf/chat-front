@@ -1,7 +1,7 @@
 <template>
   <div class="wechat-container">
     <a-modal v-model:open="showMenuSign" width="1000px" title="操作栏" @ok="showMenu">
-      <OperationAll />
+      <OperationAll @connectWebsocket="connect"/>
     </a-modal>
 
     <a-layout class="wechat-layout">
@@ -138,9 +138,16 @@ onBeforeUnmount(() => {
 });
 // websocket服务对象
 let webSocketService:WebSocketService|null = null;
+const connect = () => { // 登录成功之后连接websocket---只有在登陆界面点击登录，成功之后才会走这个
+  webSocketFuncation();
+}
 const webSocketFuncation = () => {
-  if ( hasLogin ) { // 如果已经登录过了
+  if ( hasLogin ) { // 如果已经登录过了，才会建立websocket连接
     webSocketService = new WebSocketService();
+    webSocketService.on('flushFriend', (content:any)=>{
+      console.log('接收服务器的数据')
+      console.log(content)
+    })
   }
 };
 
