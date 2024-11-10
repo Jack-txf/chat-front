@@ -11,4 +11,8 @@ async function getFriendsApi(){
         .get('/chatUser/getMyFriends');
 }
 
-export {usernamePwdLoginApi,getFriendsApi}
+async function userLogoutApi() {
+    return await http.post('/chatUser/logout')
+}
+
+export {usernamePwdLoginApi,getFriendsApi,userLogoutApi}

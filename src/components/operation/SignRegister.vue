@@ -112,10 +112,6 @@ import {usernamePwdLoginApi} from "../../api/userApi.ts"
 const state = allChatStore();
 const {hasLogin, nick} = toRefs(state);
 
-// 定义props
-// const props = defineProps<{
-//   nowOpt: number;
-// }>();
 // 定义emits
 const emit = defineEmits(['updateValue']);
 

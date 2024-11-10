@@ -1,6 +1,10 @@
 <template>
   <div class="wechat-container">
     <a-modal v-model:open="showMenuSign" width="1000px" title="操作栏" @ok="showMenu">
+      <template #footer>
+        <a-button key="back" @click="logout()">登出</a-button>
+        <a-button key="submit" type="primary"  @click="showMenu">关闭窗口</a-button>
+      </template>
       <OperationAll @connectWebsocket="connect"/>
     </a-modal>
 
@@ -104,27 +108,60 @@
 import EmojiPicker from 'vue3-emoji-picker'
 import {ref, h, onMounted, nextTick, toRefs, onBeforeUnmount} from 'vue';
 import { SendOutlined,SmileOutlined,SettingTwoTone } from '@ant-design/icons-vue';
+import { notification } from 'ant-design-vue';
 import FriendItem from "../components/friend/FriendItem.vue";
 import OperationAll from "../components/operation/OperationAll.vue";
 import {FriendPreview} from "../type/FriendLanMu.ts";
 // 引入pinia
 import {allChatStore} from "../store";
+import {allChatStorage} from "../rquest/storage.ts"
 // 引入websocket服务
 import {WebSocketService} from '../websocket/websocket.ts';
-// import {getFriendsApi} from "../api/userApi.ts";
+import {userLogoutApi} from "../api/userApi.ts";
 const state = allChatStore();
 const {hasLogin, nick} = toRefs(state)
 
 
 const friends = ref<FriendPreview[]>([]);
-const currentFriend = ref(friends.value[0]); // 当前选中的哪个
+const currentFriend = ref<FriendPreview>(friends.value[0]); // 当前选中的哪个
 const messages = ref([
-  { id: 1, content: '你好啊!', isSelf: false },
-  { id: 2, content: '最近怎么样?', isSelf: true },
+  { id: 1, content: '示例消息1', isSelf: false },
+  { id: 2, content: '示例回应消息1', isSelf: true },
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLDivElement | null>(null);
 const showMenuSign = ref<boolean>(true);
+// 页面状态初始化
+const initPage = () => {
+  allChatStorage.clear()
+  hasLogin.value = false
+  nick.value = ''
+  friends.value = []
+}
+// 登出
+const logout = () => {
+  userLogoutApi()
+    .then( (res:any)=>{
+      console.log(res)
+      if ( res.code == 200 ) { // 登出
+        initPage();
+      } else {
+        notification['error']({
+          message: `出错了！`,
+          description: res.data.msg,
+          placement: "top",
+          duration: 2.0
+        });
+      }
+    }).catch((err:any)=>{ // 出错了
+      notification.open({
+        message: `出错了`,
+        description: '服务器可能出现异常了！' + err,
+        placement: "top",
+        duration: 1.5
+      });
+    })
+}
 
 onMounted(()=>{
   scrollToBottom();
@@ -144,9 +181,11 @@ const connect = () => { // 登录成功之后连接websocket---只有在登陆�
 const webSocketFuncation = () => {
   if ( hasLogin ) { // 如果已经登录过了，才会建立websocket连接
     webSocketService = new WebSocketService();
-    webSocketService.on('flushFriend', (content:any)=>{
-      console.log('接收服务器的数据')
-      console.log(content)
+    webSocketService.on('flushFriend', (content:any)=>{ // 消息类型为flushFriend时，对应的处理操作
+      friends.value = content;
+      if ( !currentFriend.value ) {
+        currentFriend.value = friends.value[0];
+      }
     })
   }
 };

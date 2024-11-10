@@ -32,11 +32,11 @@
 
       <a-layout-content>
           <div>
-            <SignRegister :nowOpt="nowOpt" v-show="!hasLogin" @updateValue="updateNowOpt"/>
-            <UserInfo v-show="2 == nowOpt"/>
-            <AddOther v-show="3 == nowOpt"/>
-            <CreateGroup v-show="4 == nowOpt"/>
-            <MessageTackle v-show="5 == nowOpt"/>
+            <SignRegister v-show="!hasLogin" @updateValue="updateNowOpt"/>
+            <UserInfo v-show="2 == nowOpt && hasLogin"/>
+            <AddOther v-show="3 == nowOpt && hasLogin"/>
+            <CreateGroup v-show="4 == nowOpt && hasLogin"/>
+            <MessageTackle v-show="5 == nowOpt && hasLogin"/>
           </div>
       </a-layout-content>
 
