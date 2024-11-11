@@ -21,7 +21,6 @@ export class WebSocketService {
         this.socket.onmessage = (event) => {
             const message = JSON.parse(event.data);
             console.log(message)
-            console.log(event.data)
             if (this.callbacks[message.type]) {
                 // 如果有对应类型的回调，则调用它
                 this.callbacks[message.type](message.content);

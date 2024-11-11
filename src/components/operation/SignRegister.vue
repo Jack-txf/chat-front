@@ -110,7 +110,7 @@ import {LoginUser} from "../../type/userType.ts"; // 引入类型
 import {usernamePwdLoginApi} from "../../api/userApi.ts"
 
 const state = allChatStore();
-const {hasLogin, nick} = toRefs(state);
+const {hasLogin, nick, username} = toRefs(state);
 
 // 定义emits
 const emit = defineEmits(['updateValue']);
@@ -128,6 +128,7 @@ const userNamePasswordLogin = () => {
         if ( res.code == 200 ) { // 账号密码登录成功
           // 昵称存进来
           nick.value = res.data.userInfo.nick
+          username.value = res.data.userInfo.username
           // 存入token
           allChatStorage.set('chattoken', res.data.chatToken);
           // 修改pinia的登录状态

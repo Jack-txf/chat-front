@@ -15,4 +15,22 @@ async function userLogoutApi() {
     return await http.post('/chatUser/logout')
 }
 
-export {usernamePwdLoginApi,getFriendsApi,userLogoutApi}
+async function getBaseInfoApi() {
+    return await http.get('/chatUser/getMyInfo')
+}
+async function updateNickApi(nick:string) {
+    let updateForm = {
+        nick: nick
+    }
+    return await http.post('/chatUser/updateNick', updateForm)
+}
+
+async function updatePwdApi(oldPassword:string, password:string) {
+    let updateForm = {
+        oldPassword: oldPassword,
+        password: password
+    }
+    return await http.post('/chatUser/updateNick', updateForm)
+}
+
+export {usernamePwdLoginApi,getFriendsApi,userLogoutApi, getBaseInfoApi, updateNickApi, updatePwdApi}

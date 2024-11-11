@@ -137,6 +137,8 @@ const initPage = () => {
   hasLogin.value = false
   nick.value = ''
   friends.value = []
+  currentFriend.value = friends.value[0]
+  messages.value = [{ id: 1, content: '示例消息1', isSelf: false },{ id: 2, content: '示例回应消息1', isSelf: true }]
 }
 // 登出
 const logout = () => {
