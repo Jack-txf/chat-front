@@ -131,13 +131,19 @@ const updatePwdFun = () => { // 修改密码的方法
     .then((res:any)=>{
       if ( res.code == 200 ) {
         message.success(res.data.msg)
+        password.value = ''
+        oldPassword.value = ''
       } else {
         message.error('修改密码出错: ' + res.data.msg);
+        password.value = ''
+        oldPassword.value = ''
       }
       btn2.value = false;
     }).catch((err:any)=>{
       message.error('出错了: ' + err);
       btn2.value = false;
+      password.value = ''
+      oldPassword.value = ''
     })
 }
 

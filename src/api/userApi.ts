@@ -30,7 +30,7 @@ async function updatePwdApi(oldPassword:string, password:string) {
         oldPassword: oldPassword,
         password: password
     }
-    return await http.post('/chatUser/updateNick', updateForm)
+    return await http.post('/chatUser/updatePwd', updateForm)
 }
 
 export {usernamePwdLoginApi,getFriendsApi,userLogoutApi, getBaseInfoApi, updateNickApi, updatePwdApi}

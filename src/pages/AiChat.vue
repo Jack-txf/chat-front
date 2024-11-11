@@ -2,7 +2,7 @@
   <div class="wechat-container">
     <a-modal v-model:open="showMenuSign" width="1000px" title="操作栏" @ok="showMenu">
       <template #footer>
-        <a-button key="back" @click="logout()">登出</a-button>
+        <a-button key="back" @click="logout()" :loading="btnLogoutLoading">登出</a-button>
         <a-button key="submit" type="primary"  @click="showMenu">关闭窗口</a-button>
       </template>
       <OperationAll @connectWebsocket="connect"/>
@@ -88,6 +88,7 @@
               v-model:value="inputMessage"
               placeholder="输入消息..."
               @pressEnter="sendMessage"
+              :allow-clear="true"
           >
             <template #suffix>
               <a-button type="primary" @click="sendMessage">
@@ -121,7 +122,7 @@ import {userLogoutApi} from "../api/userApi.ts";
 const state = allChatStore();
 const {hasLogin, nick} = toRefs(state)
 
-
+const btnLogoutLoading = ref<boolean>(false);
 const friends = ref<FriendPreview[]>([]);
 const currentFriend = ref<FriendPreview>(friends.value[0]); // 当前选中的哪个
 const messages = ref([
@@ -142,9 +143,10 @@ const initPage = () => {
 }
 // 登出
 const logout = () => {
+  btnLogoutLoading.value = true;
   userLogoutApi()
     .then( (res:any)=>{
-      console.log(res)
+      btnLogoutLoading.value = false;
       if ( res.code == 200 ) { // 登出
         initPage();
       } else {
@@ -156,6 +158,7 @@ const logout = () => {
         });
       }
     }).catch((err:any)=>{ // 出错了
+      btnLogoutLoading.value = false;
       notification.open({
         message: `出错了`,
         description: '服务器可能出现异常了！' + err,
@@ -192,15 +195,6 @@ const webSocketFuncation = () => {
   }
 };
 
-
-// 加载好友
-// const flushFriendsList = () => {
-//   getFriendsApi().then((res:any)=>{
-//     console.log(res.data)
-//   }).catch((err:any)=>{
-//     console.log(err)
-//   })
-// }
 // 点击齿轮弹出操作========
 const showMenu = () =>{
   showMenuSign.value = !showMenuSign.value;
