@@ -33,4 +33,10 @@ async function updatePwdApi(oldPassword:string, password:string) {
     return await http.post('/chatUser/updatePwd', updateForm)
 }
 
-export {usernamePwdLoginApi,getFriendsApi,userLogoutApi, getBaseInfoApi, updateNickApi, updatePwdApi}
+async function findFriendsByChatNoApi(chatNo:string) {
+    return await http
+        .get(`/chatUser/findFriendsByChatNo/${chatNo}`)
+}
+
+export {usernamePwdLoginApi,getFriendsApi,userLogoutApi,
+    getBaseInfoApi, updateNickApi, updatePwdApi, findFriendsByChatNoApi}
