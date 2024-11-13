@@ -32,11 +32,11 @@
 
       <a-layout-content>
           <div>
-            <SignRegister v-show="!hasLogin" @updateValue="updateNowOpt"/>
-            <UserInfo v-show="2 == nowOpt && hasLogin"/>
-            <AddOther v-show="3 == nowOpt && hasLogin"/>
-            <CreateGroup v-show="4 == nowOpt && hasLogin"/>
-            <MessageTackle v-show="5 == nowOpt && hasLogin"/>
+            <SignRegister v-if="!hasLogin" @updateValue="updateNowOpt"/>
+            <UserInfo v-if="2 == nowOpt && hasLogin"/>
+            <AddOther v-if="3 == nowOpt && hasLogin"/>
+            <CreateGroup v-if="4 == nowOpt && hasLogin"/>
+            <MessageTackle v-if="5 == nowOpt && hasLogin"/>
           </div>
       </a-layout-content>
 
@@ -70,7 +70,7 @@ const emit = defineEmits(['connectWebsocket']);
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 const updateNowOpt = (newVal:number) =>{ // 传递给子组件的方法，子组件登录成功了，会调用这个
   nowOpt.value = newVal;
-  flushFriendsList();
+  // flushFriendsList();
   emit('connectWebsocket'); // 执行父组件传过来的方法
 }
 
