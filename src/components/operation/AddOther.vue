@@ -24,7 +24,7 @@
 
     <a-card v-if="findState === 2" hoverable style="margin-top: 20px">
       <template #actions>
-        <plus-outlined key="setting" v-if="invite_state === -1"/>
+        <plus-outlined key="setting" v-if="invite_state === 0" @click="sendFriendInvite"/>
         <span v-if="invite_state === 1">已经是您的好友</span>
         <span v-if="invite_state === 2">已发送好友申请</span>
       </template>
@@ -44,7 +44,7 @@
 import { reactive, ref } from 'vue';
 import { UserOutlined,TeamOutlined,PlusOutlined} from '@ant-design/icons-vue';
 import { message } from 'ant-design-vue';
-import {findFriendsByChatNoApi} from "../../api/userApi.ts";
+import {findFriendsByChatNoApi, sendFriendInviteApi} from "../../api/userApi.ts";
 
 const data = reactive([{label:'寻找好友', value:0}, {label:'寻找群聊', value: 1}]);
 const nowOpt = ref(data[0].value);
@@ -81,6 +81,20 @@ const findFriend = ()=>{
       }
     }).catch((err:any)=>{
       findState.value = 3
+      message.error('系统出现异常了，请重新登录试试' + err)
+    })
+}
+
+// 点击加号触发发送好友申请事件
+const sendFriendInvite = () => {
+  sendFriendInviteApi(friendObj.uid, friendObj.username)
+    .then((res:any)=>{
+      if ( res.code == 200 ){
+        message.success(res.data.msg)
+      }else {
+        message.error(res.data.msg)
+      }
+    }).catch((err:any)=>{
       message.error('系统出现异常了，请重新登录试试' + err)
     })
 }

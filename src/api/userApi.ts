@@ -38,5 +38,15 @@ async function findFriendsByChatNoApi(chatNo:string) {
         .get(`/chatUser/findFriendsByChatNo/${chatNo}`)
 }
 
+async function sendFriendInviteApi(uid:number, username:string) {
+    let params:any = {
+        uid: uid,
+        username: username
+    }
+    return await http
+        .post(`/chatUser/sendFriendInvite`, params)
+}
+
 export {usernamePwdLoginApi,getFriendsApi,userLogoutApi,
-    getBaseInfoApi, updateNickApi, updatePwdApi, findFriendsByChatNoApi}
+    getBaseInfoApi, updateNickApi, updatePwdApi, findFriendsByChatNoApi,
+    sendFriendInviteApi}

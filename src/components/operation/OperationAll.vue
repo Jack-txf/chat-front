@@ -88,7 +88,7 @@ const flushFriendsList = () => {
 
 onBeforeMount(()=>{
   flashStatus();
-  if (hasLogin.value) flushFriendsList(); //刷新好友列表
+  // if (hasLogin.value) flushFriendsList(); //刷新好友列表
 })
 </script>
 

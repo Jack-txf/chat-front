@@ -4,10 +4,12 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "MessageTackle"
-}
+<script lang="ts" setup>
+import {onMounted} from "vue";
+
+onMounted(()=>{
+
+})
 </script>
 
 <style scoped>

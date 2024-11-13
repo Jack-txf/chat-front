@@ -13,7 +13,7 @@
       <a-layout-sider width="280" class="friend-list">
         <!--个人信息及搜索框-->
         <div class="user-info">
-          <a-badge count="5" :overflow-count="99">
+          <a-badge :count="unReads" :overflow-count="20">
             <a-avatar class="rotate-on-hover" style="background-color: #87d068" @click="showMenu">
               <template #icon>
                 <SettingTwoTone />
@@ -132,6 +132,8 @@ const messages = ref([
 const inputMessage = ref('');
 const messageList = ref<HTMLDivElement | null>(null);
 const showMenuSign = ref<boolean>(true);
+// 未读消息徽章数
+const unReads = ref(0);
 // 页面状态初始化
 const initPage = () => {
   allChatStorage.clear()
@@ -191,6 +193,9 @@ const webSocketFuncation = () => {
       if ( !currentFriend.value ) {
         currentFriend.value = friends.value[0];
       }
+    })
+    webSocketService.on('system_badge', (content:any)=>{ // 消息类型为system时，对应的处理操作
+      unReads.value = content
     })
   }
 };
