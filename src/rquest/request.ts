@@ -4,7 +4,7 @@ import {allChatStorage} from './storage.ts'
 import { allChatStore} from "../store/index.ts";
 import {toRefs} from "vue";
 const state= allChatStore();
-const {hasLogin, nick} = toRefs(state);
+const {hasLogin, nick, username} = toRefs(state);
 
 // 基本配置
 const http = axios.create({
@@ -38,6 +38,7 @@ http.interceptors.response.use(
             allChatStorage.clear();
             hasLogin.value = false;
             nick.value = '';
+            username.value = ''
         }
 
         return response.data;

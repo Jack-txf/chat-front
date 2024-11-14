@@ -120,7 +120,7 @@ import {allChatStorage} from "../rquest/storage.ts"
 import {WebSocketService} from '../websocket/websocket.ts';
 import {userLogoutApi} from "../api/userApi.ts";
 const state = allChatStore();
-const {hasLogin, nick} = toRefs(state)
+const {hasLogin, nick, username} = toRefs(state)
 
 const btnLogoutLoading = ref<boolean>(false);
 const friends = ref<FriendPreview[]>([]);
@@ -137,6 +137,7 @@ const unReads = ref(0);
 // 页面状态初始化
 const initPage = () => {
   allChatStorage.clear()
+  username.value = ''
   hasLogin.value = false
   nick.value = ''
   friends.value = []
