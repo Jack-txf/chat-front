@@ -20,7 +20,7 @@
               <span>创建群聊</span>
             </li>
             <li v-show="hasLogin" @click="nowOpt = 5" :class="nowOpt == 5 ? 'li-active' : ''">
-              <a-badge count="123" :overflow-count="99" size="small">
+              <a-badge :count="badges" :overflow-count="99" size="small">
                 <span :class="nowOpt == 5 ? 'li-active sp' : 'sp'">
                   <span><CommentOutlined style="font-size: 20px" /></span>
                   <span>消息处理</span>
@@ -66,6 +66,10 @@ const {hasLogin} = toRefs(state)
 
 // 定义emits
 const emit = defineEmits(['connectWebsocket']);
+// 父组件传过来的未读消息徽章数
+const props = defineProps<{
+  badges:number
+}>()
 
 const nowOpt = ref<number>(1); // 现在选的是哪个菜单
 const updateNowOpt = (newVal:number) =>{ // 传递给子组件的方法，子组件登录成功了，会调用这个

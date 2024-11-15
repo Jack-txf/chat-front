@@ -5,7 +5,7 @@
         <a-button key="back" @click="logout()" :loading="btnLogoutLoading">登出</a-button>
         <a-button key="submit" type="primary"  @click="showMenu">关闭窗口</a-button>
       </template>
-      <OperationAll @connectWebsocket="connect"/>
+      <OperationAll @connectWebsocket="connect" :badges="unReads"/>
     </a-modal>
 
     <a-layout class="wechat-layout">

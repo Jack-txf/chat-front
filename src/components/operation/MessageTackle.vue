@@ -1,6 +1,6 @@
 <template>
   <div>
-    <a-segmented v-model:value="nowTackle" block :options="segData"/>
+    <a-segmented v-model:value="nowTackle" block :options="segData" @change="changeTackle"/>
     <div class="scrollable-list-container">
       <a-list
           class="demo-loadmore-list"
@@ -9,15 +9,15 @@
           :loading="listLoadSign"
           :data-source="msgList">
         <template #loadMore>
-          <div :style="{ textAlign: 'center', marginTop: '12px', height: '32px', lineHeight: '32px' }">
+          <div v-if="hasMore" :style="{ textAlign: 'center', marginTop: '12px', height: '32px', lineHeight: '32px' }">
             <a-button :loading="loadBtn" :disabled="loadBtn" @click="onLoadMore">查看更多</a-button>
           </div>
         </template>
         <template #renderItem="{ item }">
-          <a-list-item>
+          <a-list-item style="cursor: pointer">
             <template #actions>
-              <span key="list-loadmore-edit">同意</span>
-              <span key="list-loadmore-more">拒绝</span>
+              <span class="list-loadmore-edit" @click="tackleMsg(item, 1)">同意</span>
+              <span class="list-loadmore-reject" @click="tackleMsg(item, 0)">拒绝</span>
             </template>
             <a-list-item-meta :description="item.msgContent">
               <template #title>
@@ -27,7 +27,7 @@
                 <a-avatar>{{item.nick.charAt(0)}}</a-avatar>
               </template>
             </a-list-item-meta>
-            <span>{{item.createTime}}</span>
+            <span style="font-size: 10px">{{item.createTime}}</span>
           </a-list-item>
         </template>
       </a-list>
@@ -42,68 +42,58 @@ import {SysMsgType} from "../../type/SysMsgType.ts";
 import { message } from 'ant-design-vue';
 const page = ref(1);
 const size = ref(4);
-const segData = reactive([{label:'未读消息', value:0}, {label:'已读消息', value: 1}, {label:'好友申请', value: 2}, {label:'群聊申请', value: 3}])
+const segData = reactive([{label:'未处理消息', value:0}, {label:'已读消息', value: 1}, {label:'好友申请', value: 2}, {label:'群聊申请', value: 3}])
 const nowTackle = ref(segData[0].value)
 const listLoadSign = ref(false); // 列表加载状态
 const loadBtn = ref(false); //加载更多按钮
-
+const hasMore = ref(true);
+// 消息处理
+const tackleMsg = (msg:any, type:number) => {
+  console.log(msg)
+  if ( type == 0 ) {
+    console.log('拒绝')
+  } else {
+    console.log('接受');
+  }
+}
+// 改变选项的时候发生的事件
+const changeTackle = () => {
+  getUnreadMsgs(false); // 获取信息
+}
 // 当前的消息列表
 const msgList = ref<SysMsgType[]>([]);
 // 加载更多
 const onLoadMore = ()=>{
-  loadBtn.value = true;
-  let msgs:SysMsgType[] = [
-    {
-      sysmsgId: 1,
-      nick: '尼个',
-      username: '12345678910',
-      phone: '15972677462',
-      sendUser: 1,
-      msgType: 0,
-      msgContent: '尼个发来好友申请',
-      isAccept: 0,
-      createTime: new Date()
-    },
-    {
-      sysmsgId: 2,
-      nick: '哈哈',
-      username: '12345678910',
-      phone: '15972677462',
-      sendUser: 1,
-      msgType: 0,
-      msgContent: '哈哈发来好友申请',
-      isAccept: 0,
-      createTime: new Date()
-    },
-    {
-      sysmsgId: 3,
-      nick: '萨达撒',
-      username: '12345678910',
-      phone: '15972677462',
-      sendUser: 1,
-      msgType: 0,
-      msgContent: '萨达撒发来好友申请',
-      isAccept: 0,
-      createTime: new Date()
-    },
-  ];
-
-  setTimeout(()=>{
-    msgs.forEach(item=>msgList.value.push(item))
-    loadBtn.value = false;
-  }, 2000)
+  getUnreadMsgs(true);
 }
 
-const getUnreadMsgs = ()=>{
+// addOrChange true:表示在后面添加  false:表示切换
+const getUnreadMsgs = ( addOrChange:boolean )=>{
   listLoadSign.value = true;
-  getUnReadSysMsgsApi(page.value, size.value)
+  if ( !addOrChange ) { // 表示切换
+    page.value = 1;
+    msgList.value = []; // 数组清空先
+    hasMore.value = true;
+  } else { // 加载更多
+    page.value = page.value + 1
+  }
+  getUnReadSysMsgsApi(page.value, size.value, nowTackle.value)
     .then((res:any)=>{
       if ( res.code == 200 ) {
-        msgList.value = res.data.sysMsgs
-        // msgs.forEach( item => {
-        //   msgList.value.push(item)
-        // })
-
+        if ( !addOrChange ) { // 切换
+          msgList.value = res.data.sysMsgs
+          if ( msgList.value == null ) msgList.value = []
+        } else { // 加载更多
+          if ( res.data.sysMsgs == null || res.data.sysMsgs.length < 4) {
+            message.warn('没有更多了')
+            hasMore.value = false
+          }
+          if ( res.data.sysMsgs != null){
+            res.data.sysMsgs.forEach( item => {
+              msgList.value.push(item)
+            })
+          }
+        }
         listLoadSign.value = false
       } else {
         listLoadSign.value = false
@@ -115,11 +105,20 @@ const getUnreadMsgs = ()=>{
     })
 }
 onMounted(()=>{
-  getUnreadMsgs();
+  getUnreadMsgs(false);
 })
 </script>
 
 <style scoped>
+.list-loadmore-edit, .list-loadmore-reject{
+  transition: 0.2s;
+}
+.list-loadmore-edit:hover{
+  color: green;
+}
+.list-loadmore-reject:hover{
+  color: red;
+}
 .scrollable-list-container {
   max-height: 320px; /* 设置容器的高度 */
   overflow-y: auto; /* 允许垂直方向滚动 */
