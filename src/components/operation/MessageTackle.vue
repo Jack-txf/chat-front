@@ -50,11 +50,14 @@ const hasMore = ref(true);
 // 消息处理
 const tackleMsg = (msg:any, type:number) => {
   console.log(msg)
+  listLoadSign.value = true;
   if ( type == 0 ) {
     console.log('拒绝')
   } else {
     console.log('接受');
   }
+
+  setTimeout(()=>{ listLoadSign.value = false }, 1500)
 }
 // 改变选项的时候发生的事件
 const changeTackle = () => {
@@ -89,7 +92,7 @@ const getUnreadMsgs = ( addOrChange:boolean )=>{
             hasMore.value = false
           }
           if ( res.data.sysMsgs != null){
-            res.data.sysMsgs.forEach( item => {
+            res.data.sysMsgs.forEach( (item:any) => {
               msgList.value.push(item)
             })
           }
