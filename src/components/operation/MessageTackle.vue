@@ -37,7 +37,7 @@
 
 <script lang="ts" setup>
 import {onMounted, reactive, ref} from "vue";
-import {getUnReadSysMsgsApi} from "../../api/sysMsg.ts";
+import {getUnReadSysMsgsApi, agreeOrRejectApi} from "../../api/sysMsg.ts";
 import {SysMsgType} from "../../type/SysMsgType.ts";
 import { message } from 'ant-design-vue';
 const page = ref(1);
