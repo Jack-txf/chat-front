@@ -152,6 +152,7 @@ const logout = () => {
       btnLogoutLoading.value = false;
       if ( res.code == 200 ) { // 登出
         initPage();
+        unReads.value = 0; // 未读消息的徽章数设置为0
       } else {
         notification['error']({
           message: `出错了！`,
@@ -197,6 +198,10 @@ const webSocketFuncation = () => {
     })
     webSocketService.on('system_badge', (content:any)=>{ // 消息类型为system时，对应的处理操作
       unReads.value = content
+    })
+    webSocketService.on('fail', (content:any)=>{ // 消息类型为system时，对应的处理操作
+      // 出现错误
+      console.log(content)
     })
   }
 };

@@ -58,7 +58,6 @@ import UserInfo from "./UserInfo.vue";
 import AddOther from "./AddOther.vue";
 import CreateGroup from "./CreateGroup.vue";
 import MessageTackle from "./MessageTackle.vue";
-import {getFriendsApi} from "../../api/userApi.ts";
 
 import {allChatStore} from "../../store";
 const state = allChatStore();
@@ -81,13 +80,6 @@ const updateNowOpt = (newVal:number) =>{ // 传递给子组件的方法，子组
 const flashStatus = () => {
   if ( !hasLogin.value ) nowOpt.value = 1;
   else nowOpt.value = 2;
-}
-const flushFriendsList = () => {
-  getFriendsApi().then((res:any)=>{
-    console.log(res.data)
-  }).catch((err:any)=>{
-    // console.log(err)
-  })
 }
 
 onBeforeMount(()=>{

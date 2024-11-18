@@ -20,7 +20,6 @@ export class WebSocketService {
 
         this.socket.onmessage = (event) => {
             const message = JSON.parse(event.data);
-            console.log(message)
             if (this.callbacks[message.type]) {
                 // 如果有对应类型的回调，则调用它
                 this.callbacks[message.type](message.content);
@@ -39,6 +38,7 @@ export class WebSocketService {
         this.socket.onerror = (error) => {
             console.error('WebSocket error:', error);
             // 发生错误
+            this.close(); // 关闭
             allChatStorage.clear();
         };
     }

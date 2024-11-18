@@ -16,8 +16,10 @@
         <template #renderItem="{ item }">
           <a-list-item style="cursor: pointer">
             <template #actions>
-              <span class="list-loadmore-edit" @click="tackleMsg(item, 1)">同意</span>
-              <span class="list-loadmore-reject" @click="tackleMsg(item, 0)">拒绝</span>
+              <span v-if="item.isAccept == 0" class="list-loadmore-edit" @click="tackleMsg(item, 1)">同意</span>
+              <span v-if="item.isAccept == 0" class="list-loadmore-reject" @click="tackleMsg(item, 0)">拒绝</span>
+              <span v-if="item.isAccept == 1" class="list-loadmore-reject">已接受</span>
+              <span v-if="item.isAccept == 2" class="list-loadmore-reject">已拒绝</span>
             </template>
             <a-list-item-meta :description="item.msgContent">
               <template #title>
@@ -42,22 +44,34 @@ import {SysMsgType} from "../../type/SysMsgType.ts";
 import { message } from 'ant-design-vue';
 const page = ref(1);
 const size = ref(4);
-const segData = reactive([{label:'未处理消息', value:0}, {label:'已读消息', value: 1}, {label:'好友申请', value: 2}, {label:'群聊申请', value: 3}])
+const segData = reactive([{label:'未处理消息', value:0}, {label:'已处理消息', value: 1}, {label:'好友申请', value: 2}, {label:'群聊申请', value: 3}])
 const nowTackle = ref(segData[0].value)
 const listLoadSign = ref(false); // 列表加载状态
 const loadBtn = ref(false); //加载更多按钮
 const hasMore = ref(true);
 // 消息处理
 const tackleMsg = (msg:any, type:number) => {
-  console.log(msg)
   listLoadSign.value = true;
+  let isAccept;
   if ( type == 0 ) {
-    console.log('拒绝')
+    isAccept = 2
   } else {
-    console.log('接受');
+    isAccept = 1
   }
-
-  setTimeout(()=>{ listLoadSign.value = false }, 1500)
+  agreeOrRejectApi(msg.sysmsgId, isAccept)
+    .then((res:any)=>{
+      if ( res.code == 200 ) {
+        // 从数组中移除这个元素
+        msgList.value = msgList.value.filter( (item:SysMsgType) => item.sysmsgId != msg.sysmsgId)
+        listLoadSign.value = false
+        message.success(res.data.msg)
+      } else {
+        listLoadSign.value = false
+      }
+    }).catch((err:any)=>{
+      message.error('服务器开了点儿小差！' + err)
+      listLoadSign.value = false
+    })
 }
 // 改变选项的时候发生的事件
 const changeTackle = () => {
@@ -83,6 +97,7 @@ const getUnreadMsgs = ( addOrChange:boolean )=>{
   getUnReadSysMsgsApi(page.value, size.value, nowTackle.value)
     .then((res:any)=>{
       if ( res.code == 200 ) {
+        console.log(res.data.sysMsgs)
         if ( !addOrChange ) { // 切换
           msgList.value = res.data.sysMsgs
           if ( msgList.value == null ) msgList.value = []
