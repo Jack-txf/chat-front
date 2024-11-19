@@ -119,6 +119,8 @@ import {allChatStorage} from "../rquest/storage.ts"
 // 引入websocket服务
 import {WebSocketService} from '../websocket/websocket.ts';
 import {userLogoutApi} from "../api/userApi.ts";
+
+import { message } from 'ant-design-vue';
 const state = allChatStore();
 const {hasLogin, nick, username} = toRefs(state)
 
@@ -205,7 +207,6 @@ const webSocketFuncation = () => {
     })
   }
 };
-
 // 点击齿轮弹出操作========
 const showMenu = () =>{
   showMenuSign.value = !showMenuSign.value;
@@ -233,32 +234,47 @@ function onSelectEmoji(emoji:any) {
 }
 
 const sendMessage = () => {
-  if (inputMessage.value.trim() !== '') {
-    messages.value.push({
-      id: messages.value.length + 1,
-      content: inputMessage.value,
-      isSelf: true,
-    });
-    inputMessage.value = '';
-
-    nextTick(()=>{
-        scrollToBottom();
-    })
-
-
-    // 模拟好友回复
-    setTimeout(() => {
-      messages.value.push({
-        id: messages.value.length + 1,
-        content: '好的，我知道了',
-        isSelf: false,
-      });
-
-      nextTick(()=>{
-        scrollToBottom();
-      })
-    }, 1000);
+  if ( inputMessage.value.length == 0  ) {
+    message.warning('发送内容不能为空')
+    return ;
   }
+  // 点击按钮发送消息
+  if ( hasLogin && webSocketService?.isOpen()) {
+    let msg = {
+      type: 'chatMsg',
+      content: inputMessage.value
+    }
+    // 发送消息
+    if (webSocketService instanceof WebSocketService) {
+      webSocketService.send(msg);
+    }
+  } else {
+    message.warning('您还未登录呢，您登录试试看？')
+  }
+
+  // if (inputMessage.value.trim() !== '') {
+  //   messages.value.push({
+  //     id: messages.value.length + 1,
+  //     content: inputMessage.value,
+  //     isSelf: true,
+  //   });
+  //   inputMessage.value = '';
+  //
+  //   nextTick(()=>{
+  //       scrollToBottom();
+  //   })
+  //   // 模拟好友回复
+  //   setTimeout(() => {
+  //     messages.value.push({
+  //       id: messages.value.length + 1,
+  //       content: '好的，我知道了',
+  //       isSelf: false,
+  //     });
+  //     nextTick(()=>{
+  //       scrollToBottom();
+  //     })
+  //   }, 1000);
+  // }
 };
 const scrollToBottom = () => {
   if (messageList.value) {

@@ -32,7 +32,6 @@ export class WebSocketService {
         this.socket.onclose = () => {
             console.log('WebSocket connection closed');
             // 可以尝试重新连接
-            // this.connect();
         };
 
         this.socket.onerror = (error) => {
@@ -51,11 +50,19 @@ export class WebSocketService {
         this.callbacks[type] = callback;
     }
 
-    public send(data: { type: string; payload: any }) {
+    public send(data: { type: string; content: any }) {
         if (this.socket && this.socket.readyState === WebSocket.OPEN) {
             this.socket.send(JSON.stringify(data));
         } else {
             console.error('WebSocket还没打开呢');
+        }
+    }
+
+    public isOpen():boolean {
+        if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+            return true;
+        } else {
+            return false;
         }
     }
 }
