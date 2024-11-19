@@ -61,8 +61,17 @@ const tackleMsg = (msg:any, type:number) => {
   agreeOrRejectApi(msg.sysmsgId, isAccept)
     .then((res:any)=>{
       if ( res.code == 200 ) {
-        // 从数组中移除这个元素
-        msgList.value = msgList.value.filter( (item:SysMsgType) => item.sysmsgId != msg.sysmsgId)
+        if ( nowTackle.value == 0 ) {
+          // 如果当前正在未处理消息选项中，从数组中移除这个元素
+          msgList.value = msgList.value.filter( (item:SysMsgType) => item.sysmsgId != msg.sysmsgId)
+        } else { // 如果在其他选项中，把其isAccept变一下
+          msgList.value.forEach( (item:SysMsgType) => {
+            if ( item.sysmsgId == msg.sysmsgId ) {
+              item.isAccept = isAccept;
+            }
+          })
+        }
+
         listLoadSign.value = false
         message.success(res.data.msg)
       } else {
@@ -97,7 +106,6 @@ const getUnreadMsgs = ( addOrChange:boolean )=>{
   getUnReadSysMsgsApi(page.value, size.value, nowTackle.value)
     .then((res:any)=>{
       if ( res.code == 200 ) {
-        console.log(res.data.sysMsgs)
         if ( !addOrChange ) { // 切换
           msgList.value = res.data.sysMsgs
           if ( msgList.value == null ) msgList.value = []
