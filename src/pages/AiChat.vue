@@ -22,7 +22,7 @@
           </a-badge>
           <span class="username">{{hasLogin ? nick : '未登录'}}</span>
         </div>
-        <a-input-search placeholder="查找好友" style="margin-bottom: 16px;" />
+        <a-input-search placeholder="查找您的好友" style="margin-bottom: 16px;" />
 
         <!--好友栏位-->
         <div class="friend-lanmu">
@@ -46,14 +46,15 @@
         <!--当前聊天框的 名称-->
         <a-layout-header class="chat-header">
           <span v-if="currentFriend">{{ currentFriend.nick }}</span>
+          <span v-if="currentFriend" class="history-msg">查看历史消息</span>
         </a-layout-header>
 
         <!--聊天主体------------------- -->
         <a-layout-content class="chat-content">
           <div class="message-list" ref="messageList">
             <div
-                v-for="message in messages"
-                :key="message.id"
+                v-for="(message,index) in messages"
+                :key="index"
                 :class="['message', message.isSelf ? 'message-self' : 'message-friend']"
             >
               <a-avatar :size="32">
@@ -128,8 +129,8 @@ const btnLogoutLoading = ref<boolean>(false);
 const friends = ref<FriendPreview[]>([]);
 const currentFriend = ref<FriendPreview>(friends.value[0]); // 当前选中的哪个
 const messages = ref([
-  { id: 1, content: '示例消息1', isSelf: false },
-  { id: 2, content: '示例回应消息1', isSelf: true },
+  { content: '示例消息1', isSelf: false },
+  { content: '示例回应消息1', isSelf: true },
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLDivElement | null>(null);
@@ -144,7 +145,7 @@ const initPage = () => {
   nick.value = ''
   friends.value = []
   currentFriend.value = friends.value[0]
-  messages.value = [{ id: 1, content: '示例消息1', isSelf: false },{ id: 2, content: '示例回应消息1', isSelf: true }]
+  messages.value = [{ content: '示例消息1', isSelf: false },{content: '示例回应消息1', isSelf: true }]
 }
 // 登出
 const logout = () => {
@@ -198,12 +199,28 @@ const webSocketFuncation = () => {
         currentFriend.value = friends.value[0];
       }
     })
-    webSocketService.on('system_badge', (content:any)=>{ // 消息类型为system时，对应的处理操作
+    webSocketService.on('system_badge', (content:any)=>{ // 消息类型为system_badge时，对应的处理操作
       unReads.value = content
     })
-    webSocketService.on('fail', (content:any)=>{ // 消息类型为system时，对应的处理操作
+    webSocketService.on('fail', (content:any)=>{ // 消息类型为fail时，对应的处理操作
       // 出现错误
       console.log(content)
+    })
+    webSocketService.on('chatMsg', (content:any)=>{ // 消息类型为chatMsg时，对应的处理操作
+      /* content的结构是
+      {
+        uid: XXX,
+        lastMessage: 'abcdefg'
+      }
+       */
+      console.log(content)
+      for ( let i = 0; i < friends.value.length; ++i ) {
+        let item = friends.value[i];
+        if ( item.uid == content.uid ) {
+          item.lastMessage = content.lastMessage;
+          break;
+        }
+      }
     })
   }
 };
@@ -217,14 +234,15 @@ const activeOrNot = ( item:FriendPreview ) => {
 };
 
 const selectFriend = (item:any) => {
+  console.log(item)
   if ( item.id != currentFriend.value.uid ) {
     currentFriend.value = item; // 修改当前选中的
     // 输入框清除
     inputMessage.value = '';
     // 在实际应用中，这里应该加载选中好友的聊天记录
     messages.value = [
-      { id: 1, content: `你好，我是${currentFriend.value.nick}`, isSelf: false },
-      { id: 2, content: '很高兴认识你!', isSelf: true },
+      { content: `你好，我是${currentFriend.value.nick}`, isSelf: false },
+      { content: '很高兴认识你!', isSelf: true },
     ];
   }
 };
@@ -242,39 +260,25 @@ const sendMessage = () => {
   if ( hasLogin && webSocketService?.isOpen()) {
     let msg = {
       type: 'chatMsg',
-      content: inputMessage.value
+      content: inputMessage.value,
+      toUser: currentFriend.value.uid,
+      username: username.value
     }
     // 发送消息
     if (webSocketService instanceof WebSocketService) {
       webSocketService.send(msg);
+      messages.value.push({
+        content: inputMessage.value,
+        isSelf: true
+      });
+      nextTick(()=>{
+          scrollToBottom();
+      })
     }
+    inputMessage.value = ''
   } else {
     message.warning('您还未登录呢，您登录试试看？')
   }
-
-  // if (inputMessage.value.trim() !== '') {
-  //   messages.value.push({
-  //     id: messages.value.length + 1,
-  //     content: inputMessage.value,
-  //     isSelf: true,
-  //   });
-  //   inputMessage.value = '';
-  //
-  //   nextTick(()=>{
-  //       scrollToBottom();
-  //   })
-  //   // 模拟好友回复
-  //   setTimeout(() => {
-  //     messages.value.push({
-  //       id: messages.value.length + 1,
-  //       content: '好的，我知道了',
-  //       isSelf: false,
-  //     });
-  //     nextTick(()=>{
-  //       scrollToBottom();
-  //     })
-  //   }, 1000);
-  // }
 };
 const scrollToBottom = () => {
   if (messageList.value) {
@@ -285,6 +289,15 @@ const scrollToBottom = () => {
 </script>
 
 <style scoped>
+.history-msg {
+  margin-left: 20px;
+  color: #3c4141;
+  font-size: 10px;
+  cursor: pointer
+}
+.history-msg:hover {
+  color: orange;
+}
 .rotate-on-hover {
   transition: transform 0.5s ease;
 }
