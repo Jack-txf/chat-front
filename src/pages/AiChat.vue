@@ -127,14 +127,14 @@ const {hasLogin, nick, username} = toRefs(state)
 
 const btnLogoutLoading = ref<boolean>(false);
 const friends = ref<FriendPreview[]>([]);
-const currentFriend = ref<FriendPreview>(friends.value[0]); // 当前选中的哪个
+const currentFriend = ref<FriendPreview | null>(); // 当前选中的哪个
 const messages = ref([
   { content: '示例消息1', isSelf: false },
   { content: '示例回应消息1', isSelf: true },
 ]);
 const inputMessage = ref('');
 const messageList = ref<HTMLDivElement | null>(null);
-const showMenuSign = ref<boolean>(true);
+const showMenuSign = ref<boolean>(false);
 // 未读消息徽章数
 const unReads = ref(0);
 // 页面状态初始化
@@ -213,12 +213,21 @@ const webSocketFuncation = () => {
         lastMessage: 'abcdefg'
       }
        */
-      console.log(content)
-      for ( let i = 0; i < friends.value.length; ++i ) {
-        let item = friends.value[i];
-        if ( item.uid == content.uid ) {
-          item.lastMessage = content.lastMessage;
-          break;
+      if ( currentFriend.value?.uid == content.uid ) {
+        messages.value.push({
+          content: content.lastMessage,
+          isSelf: false
+        })
+        nextTick(()=>{
+          scrollToBottom();
+        })
+      } else {
+        for ( let i = 0; i < friends.value.length; ++i ) {
+          let item = friends.value[i];
+          if ( item.uid == content.uid ) {
+            item.lastMessage = content.lastMessage;
+            break;
+          }
         }
       }
     })
@@ -230,20 +239,15 @@ const showMenu = () =>{
 };
 //==================
 const activeOrNot = ( item:FriendPreview ) => {
-  return item.uid == currentFriend.value.uid;
+  return item.uid == currentFriend.value?.uid;
 };
 
 const selectFriend = (item:any) => {
-  console.log(item)
-  if ( item.id != currentFriend.value.uid ) {
+  if ( item.uid != currentFriend.value?.uid ) {
     currentFriend.value = item; // 修改当前选中的
     // 输入框清除
     inputMessage.value = '';
     // 在实际应用中，这里应该加载选中好友的聊天记录
-    messages.value = [
-      { content: `你好，我是${currentFriend.value.nick}`, isSelf: false },
-      { content: '很高兴认识你!', isSelf: true },
-    ];
   }
 };
 // 选择表情
@@ -257,7 +261,7 @@ const sendMessage = () => {
     return ;
   }
   // 点击按钮发送消息
-  if ( hasLogin && webSocketService?.isOpen()) {
+  if ( hasLogin.value && webSocketService?.isOpen()) {
     let msg = {
       type: 'chatMsg',
       content: inputMessage.value,
