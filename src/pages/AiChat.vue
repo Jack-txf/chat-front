@@ -46,7 +46,7 @@
         <!--当前聊天框的 名称-->
         <a-layout-header class="chat-header">
           <span v-if="currentFriend">{{ currentFriend.nick }}</span>
-          <span v-if="currentFriend" class="history-msg">查看历史消息</span>
+          <span v-if="currentFriend" class="history-msg" @click="showCurrentAllHistory = true">查看历史消息</span>
         </a-layout-header>
 
         <!--聊天主体------------------- -->
@@ -119,22 +119,22 @@ import {allChatStore} from "../store";
 import {allChatStorage} from "../rquest/storage.ts"
 // 引入websocket服务
 import {WebSocketService} from '../websocket/websocket.ts';
+// 引入api
 import {userLogoutApi} from "../api/userApi.ts";
-
+import {loadChatSegmentApi} from "../api/chatMsgApi.ts";
 import { message } from 'ant-design-vue';
+import {ChatMsgType} from "../type/ChatMsgType.ts";
 const state = allChatStore();
 const {hasLogin, nick, username} = toRefs(state)
 
 const btnLogoutLoading = ref<boolean>(false);
 const friends = ref<FriendPreview[]>([]);
 const currentFriend = ref<FriendPreview | null>(); // 当前选中的哪个
-const messages = ref([
-  { content: '示例消息1', isSelf: false },
-  { content: '示例回应消息1', isSelf: true },
-]);
+const messages = ref<ChatMsgType[]>([]); // 消息列表
 const inputMessage = ref('');
-const messageList = ref<HTMLDivElement | null>(null);
+const messageList = ref<HTMLDivElement | null>(null); // 控制滚动的窗口
 const showMenuSign = ref<boolean>(false);
+const showCurrentAllHistory = ref<boolean>(false);
 // 未读消息徽章数
 const unReads = ref(0);
 // 页面状态初始化
@@ -145,7 +145,7 @@ const initPage = () => {
   nick.value = ''
   friends.value = []
   currentFriend.value = friends.value[0]
-  messages.value = [{ content: '示例消息1', isSelf: false },{content: '示例回应消息1', isSelf: true }]
+  messages.value = []
 }
 // 登出
 const logout = () => {
@@ -191,12 +191,13 @@ const connect = () => { // 登录成功之后连接websocket---只有在登陆�
   webSocketFuncation();
 }
 const webSocketFuncation = () => {
-  if ( hasLogin ) { // 如果已经登录过了，才会建立websocket连接
+  if ( hasLogin.value ) { // 如果已经登录过了，才会建立websocket连接
     webSocketService = new WebSocketService();
     webSocketService.on('flushFriend', (content:any)=>{ // 消息类型为flushFriend时，对应的处理操作
       friends.value = content;
-      if ( !currentFriend.value ) {
+      if ( !currentFriend.value ) { // 如果有好友的话！就默认选中第一个好友。
         currentFriend.value = friends.value[0];
+        loadCurrentFriendChatMsg(); // 加载与currentFriend的部分历史聊天消息
       }
     })
     webSocketService.on('system_badge', (content:any)=>{ // 消息类型为system_badge时，对应的处理操作
@@ -213,7 +214,7 @@ const webSocketFuncation = () => {
         lastMessage: 'abcdefg'
       }
        */
-      if ( currentFriend.value?.uid == content.uid ) {
+      if ( currentFriend.value!.uid == content.uid ) {
         messages.value.push({
           content: content.lastMessage,
           isSelf: false
@@ -233,6 +234,37 @@ const webSocketFuncation = () => {
     })
   }
 };
+// 加载currentFriend的部分聊天消息
+const loadCurrentFriendChatMsg = () => {
+  if ( currentFriend.value ) {
+    loadChatSegmentApi(currentFriend.value)
+      .then((res:any)=>{
+        if ( res.code == 200 ) {
+          if ( res.data.messages.length ) { // 如果有消息
+            // 消息进行一下处理
+            res.data.messages.forEach((item:any)=>{
+              let tmpMsg = {
+                content: item.msgDesc,
+                isSelf: true
+              }
+              if ( item.fromUser == currentFriend.value!.uid) {
+                tmpMsg.isSelf = false
+              }
+              messages.value.push(tmpMsg)
+            })
+            nextTick(()=>{
+              scrollToBottom();
+            })
+          }
+        } else {
+
+        }
+      }).catch((err:any)=>{
+        console.log(err)
+      })
+  }
+}
+
 // 点击齿轮弹出操作========
 const showMenu = () =>{
   showMenuSign.value = !showMenuSign.value;
@@ -265,7 +297,7 @@ const sendMessage = () => {
     let msg = {
       type: 'chatMsg',
       content: inputMessage.value,
-      toUser: currentFriend.value.uid,
+      toUser: currentFriend.value!.uid,
       username: username.value
     }
     // 发送消息
