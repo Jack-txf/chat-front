@@ -284,10 +284,19 @@ const activeOrNot = ( item:FriendPreview ) => {
 
 const selectFriend = (item:any) => {
   if ( item.uid != currentFriend.value?.uid ) {
+    messages.value = []; // 清空当前的
+    for ( let i = 0; i < friends.value.length; ++i ) { // 清空lastMessage
+      if ( friends.value[i].uid == item.uid ) {
+        friends.value[i].lastMessage = ''
+        break;
+      }
+    }
+
     currentFriend.value = item; // 修改当前选中的
     // 输入框清除
     inputMessage.value = '';
     // 在实际应用中，这里应该加载选中好友的聊天记录
+    loadCurrentFriendChatMsg();
   }
 };
 // 选择表情
