@@ -2,10 +2,17 @@
   <div class="wechat-container">
     <a-modal v-model:open="showMenuSign" width="1000px" title="操作栏" @ok="showMenu">
       <template #footer>
-        <a-button key="back" @click="logout()" :loading="btnLogoutLoading">登出</a-button>
+        <a-button danger key="back" @click="logout()" :loading="btnLogoutLoading">登出</a-button>
         <a-button key="submit" type="primary"  @click="showMenu">关闭窗口</a-button>
       </template>
       <OperationAll @connectWebsocket="connect" :badges="unReads"/>
+    </a-modal>
+
+    <a-modal v-model:open="showCurrentAllHistory" width="800px" title="历史记录" @ok="showCurrentAllHistory = !showCurrentAllHistory">
+      <template #footer>
+        <a-button key="submit" danger @click="showCurrentAllHistory = !showCurrentAllHistory">关闭窗口</a-button>
+      </template>
+      <HistoryList v-if="showCurrentAllHistory === true" :currentFriend="currentFriend"/>
     </a-modal>
 
     <a-layout class="wechat-layout">
@@ -124,6 +131,7 @@ import {userLogoutApi} from "../api/userApi.ts";
 import {loadChatSegmentApi} from "../api/chatMsgApi.ts";
 import { message } from 'ant-design-vue';
 import {ChatMsgType} from "../type/ChatMsgType.ts";
+import HistoryList from "../components/friend/HistoryList.vue";
 const state = allChatStore();
 const {hasLogin, nick, username} = toRefs(state)
 
@@ -237,7 +245,7 @@ const webSocketFuncation = () => {
 // 加载currentFriend的部分聊天消息
 const loadCurrentFriendChatMsg = () => {
   if ( currentFriend.value ) {
-    loadChatSegmentApi(currentFriend.value)
+    loadChatSegmentApi(currentFriend.value!)
       .then((res:any)=>{
         if ( res.code == 200 ) {
           if ( res.data.messages.length ) { // 如果有消息
@@ -290,6 +298,10 @@ function onSelectEmoji(emoji:any) {
 const sendMessage = () => {
   if ( inputMessage.value.length == 0  ) {
     message.warning('发送内容不能为空')
+    return ;
+  }
+  if ( inputMessage.value.length >= 200 ) {
+    message.warning('发送内容太长，最多200个字')
     return ;
   }
   // 点击按钮发送消息
