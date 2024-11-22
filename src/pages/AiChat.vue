@@ -29,7 +29,7 @@
           </a-badge>
           <span class="username">{{hasLogin ? nick : '未登录'}}</span>
         </div>
-        <a-input-search placeholder="查找您的好友" style="margin-bottom: 16px;" />
+        <a-input-search placeholder="去刷题" style="margin-bottom: 16px;" @search="toCode"/>
 
         <!--好友栏位-->
         <div class="friend-lanmu">
@@ -143,6 +143,16 @@ const inputMessage = ref('');
 const messageList = ref<HTMLDivElement | null>(null); // 控制滚动的窗口
 const showMenuSign = ref<boolean>(false);
 const showCurrentAllHistory = ref<boolean>(false);
+
+// 跳转去刷题
+import { useRouter } from 'vue-router'
+const router = useRouter()
+const toCode = () => {
+  router.push({
+    name:"code"
+  })
+}
+
 // 未读消息徽章数
 const unReads = ref(0);
 // 页面状态初始化
