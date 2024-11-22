@@ -63,7 +63,8 @@ onMounted(() => {
     },
   })
 
-  console.log(aiEditor)
+  console.log(aiEditor
+  )
 })
 
 onUnmounted(() => {
