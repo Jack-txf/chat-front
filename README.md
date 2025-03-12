@@ -9,3 +9,6 @@ pinia
 axios
 router
 
+<br/>
+后端在qmm-study的chat
+
