@@ -15,6 +15,11 @@ const routes: Array<RouteRecordRaw> = [
         path: "/code",
         name: "code",
         component: () => import("../pages/TestCode.vue")
+    },
+    {
+        path: "/chatWithGPT",
+        name: "gpt",
+        component: () => import("../pages/ChatWithGPT.vue")
     }
 ];
 

@@ -5,7 +5,8 @@
           <ul>
             <li v-show="!hasLogin" @click="nowOpt = 1" :class="nowOpt == 1 ? 'li-active' : ''">
               <span><FlagTwoTone style="font-size: 20px" /></span>
-              <span>登录/注册</span>
+              <span>登录/注册</span> <br/>
+              <a-button @click="toSpringAI()">去 AI聊天</a-button>
             </li>
             <li v-show="hasLogin" @click="nowOpt = 2" :class="nowOpt == 2 ? 'li-active' : ''">
               <span><ScheduleOutlined style="font-size: 20px" /></span>
@@ -62,6 +63,15 @@ import MessageTackle from "./MessageTackle.vue";
 import {allChatStore} from "../../store";
 const state = allChatStore();
 const {hasLogin} = toRefs(state)
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+const toSpringAI = () => {
+  router.push({
+    name:"gpt"
+  })
+}
 
 // 定义emits
 const emit = defineEmits(['connectWebsocket']);
